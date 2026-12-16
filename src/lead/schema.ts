@@ -5,7 +5,7 @@ import {
   otherServiceOptions,
   timeframeOptions,
 } from '../data/inquiry.ts';
-import services from './generated/services.json' with { type: 'json' };
+import services from './generated/services.ts';
 
 interface Option {
   value: string;

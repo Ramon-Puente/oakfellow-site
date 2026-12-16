@@ -1,4 +1,4 @@
-import business from '../data/settings/business.json' with { type: 'json' };
+import business from './generated/business.ts';
 import type { Inquiry } from './store.ts';
 import { contactRows, projectRows, serviceLabel, sourceRows, type Row } from './summary.ts';
 

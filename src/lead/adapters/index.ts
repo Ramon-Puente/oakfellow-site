@@ -1,4 +1,4 @@
-import business from '../../data/settings/business.json' with { type: 'json' };
+import business from '../generated/business.ts';
 import type { LeadConfig } from '../config.ts';
 import type { Adapter, Adapters } from '../deliveries.ts';
 import { acknowledgmentEmail, notificationEmail } from '../emails.ts';
