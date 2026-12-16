@@ -89,7 +89,7 @@ const sample = {
     utmCampaign: 'sample',
   },
 };
-const values = leadValues(sample, notionMapping);
+const values = leadValues(sample, notionMapping, 'https://oakfellowco.com');
 const near = (name) =>
   props.find((p) => p.name.toLowerCase().replace(/\W/g, '') === name.toLowerCase().replace(/\W/g, ''));
 

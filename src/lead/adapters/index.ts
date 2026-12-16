@@ -39,7 +39,7 @@ export function createAdapters(config: LeadConfig, fetchFn: Fetch = fetch): Adap
   const { email } = config;
   return {
     notion: config.notion
-      ? createNotionAdapter(config.notion, notionMapping, fetchFn)
+      ? createNotionAdapter(config.notion, notionMapping, fetchFn, config.siteUrl)
       : notConfigured('Notion'),
     notify:
       email && config.notifyTo.length

@@ -21,9 +21,19 @@ the brief: **Phase 5, local and industry expansion**. Then 6 (resources, article
    Never ask for keys in chat, and never write them anywhere tracked by git.
 2. In Notion, open the lead database → ••• → **Connections** → add the integration. Without this, every
    call returns 404.
-3. Run `npx wrangler login` in a terminal (opens a browser) so wrangler can reach the Cloudflare account.
+3. Run `nvm use` then `npx wrangler login` in a terminal (opens a browser) so wrangler can reach the
+   Cloudflare account. Without `nvm use`, the shell's default Node 22.17 is too old for wrangler.
 4. Approve committing and pushing to GitHub (`origin` = github.com/Ramon-Puente/oakfellow-site). Earlier
    sessions were told **not** to commit or push, so ask before doing it.
+
+### Progress (15 December 2026, evening)
+
+- Done: owner steps 1–4. Notion mapping matches the "Website Contact Form" data source (only UTM medium
+  and campaign have no column; they stay in the page body). The owner approved
+  `allowNewSelectOptions: true` because the database's dropdowns started empty.
+- Done: D1 `oakfellow-leads` created (ID `4c4815c5-9f57-4fd7-96f7-d13156eb964d`), migrations applied
+  remotely. Retry Worker `oakfellow-lead-retry` deployed with Notion secrets.
+- Next: step 5 (Pages project via Connect to Git, done by the owner in the dashboard), then step 7.
 
 ### What the agent does, in order
 

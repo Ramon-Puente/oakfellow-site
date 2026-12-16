@@ -56,9 +56,9 @@ export interface NotionMapping {
 
 export const notionMapping: NotionMapping = {
   properties: {
-    name: 'Contact name',
+    name: 'Contact Name',
     leadId: 'Lead ID',
-    company: 'Company name',
+    company: 'Company Name',
     email: 'Email',
     phone: 'Phone',
     website: 'Website',
@@ -87,6 +87,6 @@ export const notionMapping: NotionMapping = {
     unverifiedPriority: null,
   },
   followUpBusinessDays: 1,
-  allowNewSelectOptions: false,
+  allowNewSelectOptions: true,
   matchExistingByEmail: true,
 };

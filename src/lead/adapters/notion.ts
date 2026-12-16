@@ -57,7 +57,11 @@ export function addBusinessDays(from: Date, days: number): string {
 
 type LeadValue = string | boolean | undefined;
 
-export function leadValues(inquiry: Inquiry, mapping: NotionMapping): Record<LeadField, LeadValue> {
+export function leadValues(
+  inquiry: Inquiry,
+  mapping: NotionMapping,
+  siteUrl = '',
+): Record<LeadField, LeadValue> {
   const { data, attribution: a } = inquiry;
   return {
     name: data.name,
@@ -69,7 +73,7 @@ export function leadValues(inquiry: Inquiry, mapping: NotionMapping): Record<Lea
     service: serviceLabel(inquiry),
     description: data.description,
     leadSource: mapping.values.leadSource,
-    landingPage: a.landingPage,
+    landingPage: a.landingPage && `${siteUrl}${a.landingPage}`,
     utmSource: a.utmSource,
     utmMedium: a.utmMedium,
     utmCampaign: a.utmCampaign,
@@ -203,7 +207,12 @@ async function findPage(
   return page ? { id: page.id, url: page.url } : null;
 }
 
-export function createNotionAdapter(cfg: NotionConfig, mapping: NotionMapping, fetchFn: Fetch): Adapter {
+export function createNotionAdapter(
+  cfg: NotionConfig,
+  mapping: NotionMapping,
+  fetchFn: Fetch,
+  siteUrl = '',
+): Adapter {
   return async (inquiry) => {
     const schema = await retrieveSchema(fetchFn, cfg);
 
@@ -228,7 +237,7 @@ export function createNotionAdapter(cfg: NotionConfig, mapping: NotionMapping, f
       headers: headers(cfg),
       body: JSON.stringify({
         parent: { data_source_id: cfg.dataSourceId },
-        properties: buildProperties(schema, mapping, leadValues(inquiry, mapping)),
+        properties: buildProperties(schema, mapping, leadValues(inquiry, mapping, siteUrl)),
         children: inquiryBlocks(inquiry, `Website inquiry ${inquiry.id}`),
       }),
     });

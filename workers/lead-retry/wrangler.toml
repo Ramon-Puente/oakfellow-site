@@ -17,8 +17,7 @@ crons = ["*/10 * * * *"]
 [[d1_databases]]
 binding = "LEADS_DB"
 database_name = "oakfellow-leads"
-# Replace with the ID printed by `npx wrangler d1 create oakfellow-leads`.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "4c4815c5-9f57-4fd7-96f7-d13156eb964d"
 migrations_dir = "../../migrations"
 
 [vars]

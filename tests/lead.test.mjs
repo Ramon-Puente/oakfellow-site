@@ -447,10 +447,11 @@ const schema = {
 };
 
 test('notion: writes only properties that exist with a compatible type and existing options', () => {
+  const mapping = { ...notionMapping, allowNewSelectOptions: false };
   const props = buildProperties(
     schema,
-    notionMapping,
-    leadValues({ ...inquiry, data: { ...inquiry.data, budget: '500-1000' } }, notionMapping),
+    mapping,
+    leadValues({ ...inquiry, data: { ...inquiry.data, budget: '500-1000' } }, mapping),
   );
   assert.deepEqual(props.Name, { title: [{ type: 'text', text: { content: 'Jordan Lee' } }] });
   assert.deepEqual(props.Email, { email: 'jordan@leelandscaping.com' });
@@ -461,6 +462,19 @@ test('notion: writes only properties that exist with a compatible type and exist
   assert.equal(props.Budget, undefined, 'no new select options');
   assert.equal(props.Phone, undefined, 'incompatible type');
   assert.equal(Object.keys(props).length, 7);
+});
+
+test('notion: can add select options and writes the landing page as a full URL', () => {
+  const mapping = { ...notionMapping, allowNewSelectOptions: true };
+  const values = leadValues(
+    { ...inquiry, data: { ...inquiry.data, budget: '500-1000' }, attribution: { landingPage: '/contact/' } },
+    mapping,
+    'https://oakfellowco.com',
+  );
+  assert.equal(values.landingPage, 'https://oakfellowco.com/contact/');
+  const props = buildProperties(schema, mapping, values);
+  assert.ok(props.Budget?.select?.name, 'new select option');
+  assert.equal(props['Lead status'].status.name, 'New');
 });
 
 test('notion: follow-up date skips weekends', () => {
