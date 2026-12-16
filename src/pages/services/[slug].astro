@@ -66,6 +66,7 @@ const pricing = publicPricing(service);
   ]}
 >
   <DraftBanner status={data.status} />
+  <div hidden data-track-view="view_service" data-track-service={service.id}></div>
   <PageHeader
     eyebrow={serviceCategories[data.category].label}
     title={data.headline ?? data.title}
@@ -78,7 +79,7 @@ const pricing = publicPricing(service);
     {pricing ? <PriceRange slot="aside" pricing={pricing} /> : <EngagementPanel slot="aside" />}
     <div class="mt-9 flex flex-wrap gap-3">
       {showQuote && (
-        <Button href={quoteHref} planned={!quote.ready} size="lg" data-track="quote_cta">
+        <Button href={quoteHref} planned={!quote.ready} size="lg" data-track="quote_cta_click">
           {quote.label}
         </Button>
       )}
@@ -152,7 +153,7 @@ const pricing = publicPricing(service);
           {showQuote && (
             <div class="mt-12 flex flex-col gap-5 border border-stone-line bg-white p-7 sm:flex-row sm:items-center sm:justify-between">
               <p class="font-serif text-xl text-charcoal">Ready to scope your project?</p>
-              <Button href={quoteHref} planned={!quote.ready} data-track="quote_cta">
+              <Button href={quoteHref} planned={!quote.ready} data-track="quote_cta_click">
                 {quote.label}
               </Button>
             </div>

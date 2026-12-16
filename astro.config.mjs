@@ -11,6 +11,21 @@ const SITE_URL = env.SITE_URL || (SITE_ENV === 'development' ? 'http://localhost
 
 const localFonts = fontProviders.npm({ remote: false });
 
+// Third-party hosts are allowed by the CSP only when their integration is configured.
+// Analytics load on production builds only (see BaseLayout).
+const turnstile = Boolean(env.PUBLIC_TURNSTILE_SITE_KEY);
+const ga4 = SITE_ENV === 'production' && Boolean(env.PUBLIC_GA4_MEASUREMENT_ID);
+const cfBeacon = SITE_ENV === 'production' && Boolean(env.PUBLIC_CF_WEB_ANALYTICS_TOKEN);
+/** @param {(string | false)[]} entries */
+const hosts = (...entries) => entries.filter(Boolean).join(' ');
+const scriptHosts = [
+  turnstile && 'https://challenges.cloudflare.com',
+  ga4 && 'https://www.googletagmanager.com',
+  cfBeacon && 'https://static.cloudflareinsights.com',
+].filter((h) => typeof h === 'string');
+const googleAnalytics =
+  'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'always',
@@ -75,16 +90,24 @@ export default defineConfig({
     csp: {
       directives: [
         "default-src 'self'",
-        "img-src 'self' data:",
+        `img-src ${hosts("'self' data:", ga4 && googleAnalytics)}`,
         "font-src 'self'",
-        "connect-src 'self'",
+        `connect-src ${hosts("'self'", ga4 && googleAnalytics, cfBeacon && 'https://cloudflareinsights.com')}`,
+        `frame-src ${turnstile ? 'https://challenges.cloudflare.com' : "'none'"}`,
         "form-action 'self'",
         "base-uri 'self'",
         "object-src 'none'",
       ],
+      scriptDirective: {
+        resources: ["'self'", ...scriptHosts],
+      },
     },
   },
   vite: {
     plugins: [tailwindcss()],
+    // `astro dev` cannot run Pages Functions; forward the form to `npm run dev:api`.
+    server: {
+      proxy: { '/api': 'http://127.0.0.1:8788' },
+    },
   },
 });

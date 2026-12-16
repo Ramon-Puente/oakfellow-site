@@ -53,7 +53,7 @@ const showQuote = quote.ready || !env.isProduction;
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
           {showQuote && (
-            <Button href={quote.path} planned={!quote.ready} size="lg" data-track="quote_cta">
+            <Button href={quote.path} planned={!quote.ready} size="lg" data-track="quote_cta_click">
               {quote.label}
             </Button>
           )}

@@ -1,0 +1,30 @@
+# Scheduled retry and retention Worker for the Oakfellow lead system.
+# Deploy (after the D1 database exists and database_id below is filled in):
+#   npx wrangler deploy --config workers/lead-retry/wrangler.toml
+# Secrets (same values as the Pages project):
+#   npx wrangler secret put NOTION_API_KEY --config workers/lead-retry/wrangler.toml
+#   … NOTION_DATA_SOURCE_ID, RESEND_API_KEY, MAILERLITE_API_KEY
+name = "oakfellow-lead-retry"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+# Not reachable over HTTP; it only runs on the schedule below.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "LEADS_DB"
+database_name = "oakfellow-leads"
+# Replace with the ID printed by `npx wrangler d1 create oakfellow-leads`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../../migrations"
+
+[vars]
+INTEGRATIONS_MODE = "live"
+SITE_URL = "https://oakfellowco.com"
+EMAIL_FROM = "Oakfellow <hello@oakfellowco.com>"
+EMAIL_REPLY_TO = "hello@oakfellowco.com"
+NOTIFICATION_RECIPIENT = "hello@oakfellowco.com"
+RETENTION_DAYS = "90"

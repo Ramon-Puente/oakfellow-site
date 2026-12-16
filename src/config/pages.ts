@@ -5,6 +5,8 @@
  * reviewed. Collection routes (services, locations, …) are derived from content.
  */
 
+import { legalDocuments } from './legal';
+
 export interface CorePage {
   path: string;
   label: string;
@@ -25,8 +27,8 @@ export const corePages = {
   caseStudies: { path: '/case-studies/', label: 'Case studies', ready: false },
   contact: { path: '/contact/', label: 'Contact', ready: true },
   quote: { path: '/contact/', label: 'Request a quote', ready: true },
-  privacy: { path: '/privacy/', label: 'Privacy', ready: false },
-  terms: { path: '/terms/', label: 'Terms', ready: false },
+  privacy: { path: '/privacy/', label: 'Privacy', ready: legalDocuments.privacy.reviewed },
+  terms: { path: '/terms/', label: 'Terms', ready: legalDocuments.terms.reviewed },
 } as const satisfies Record<string, CorePage>;
 
 export type CorePageKey = keyof typeof corePages;

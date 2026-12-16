@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Oakfellow — Finance · Data · Operations. Marketing website and lead system.",
+  "description": "Oakfellow \u2014 Finance \u00b7 Data \u00b7 Operations. Marketing website and lead system.",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -12,17 +12,23 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/generate-lead-data.mjs",
     "build": "npm run audit && astro build && npm run check:links && npm run check:seo",
     "preview": "astro preview",
+    "precheck": "node scripts/generate-lead-data.mjs",
     "check": "astro check",
     "audit": "node scripts/audit-content.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "indexnow": "node --env-file-if-exists=.env scripts/indexnow.mjs",
     "brand": "node scripts/generate-brand-assets.mjs",
+    "pretest": "node scripts/generate-lead-data.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "dev:api": "wrangler pages dev dist --port 8788",
+    "db:migrate:local": "wrangler d1 migrations apply oakfellow-leads --local",
+    "notion:schema": "node --env-file-if-exists=.env scripts/notion-schema.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
@@ -30,7 +36,8 @@
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -42,6 +49,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",
+    "wrangler": "^4.173.1",
     "yaml": "^2.9.1"
   }
 }

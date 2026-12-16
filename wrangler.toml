@@ -1,0 +1,12 @@
+# Local development only (`npm run dev:api`). There is deliberately no
+# `pages_build_output_dir` key, so Cloudflare Pages keeps using the dashboard
+# for production bindings and variables. See docs/LEAD_SYSTEM.md.
+name = "oakfellow-site"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "LEADS_DB"
+database_name = "oakfellow-leads"
+# Any value works locally; the real ID is set on the Pages project's D1 binding.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

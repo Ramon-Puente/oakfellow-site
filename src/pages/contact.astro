@@ -24,6 +24,20 @@ const reply = responseTimeLine();
 
 const { title, description } = pageSeo.contact;
 
+/** Filled by the form script: duplicate protection, bot timing and attribution. */
+const hiddenFields = [
+  'submissionKey',
+  'startedAt',
+  'landingPage',
+  'formPage',
+  'referrer',
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+];
+
 const nextSteps = [
   reply
     ? `We read your message and reply within ${business.responseTime}.`
@@ -34,6 +48,9 @@ const nextSteps = [
 ---
 
 <BaseLayout {title} {description} pageType="ContactPage">
+  {integrations.turnstileSiteKey && (
+    <script slot="head" is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+  )}
   <PageHeader
     eyebrow="Request a quote"
     title="Tell us what is not working"
@@ -51,15 +68,28 @@ const nextSteps = [
     <div class="container-page grid gap-14 lg:grid-cols-[1fr_20rem] lg:gap-20">
       <div>
         {!env.isProduction && (
-          <Callout title="Preview build: form not connected yet" class="mb-10">
+          <Callout title="Preview build" class="mb-10">
             <p>
-              Submissions are wired to Notion and email in the lead-system phase. Nothing is sent from here
-              yet.
+              Submissions are stored in the preview lead database. They reach Notion and email only when live
+              integrations are switched on for this environment.
             </p>
           </Callout>
         )}
 
-        <form method="post" action="/api/inquiry" class="space-y-8" data-inquiry-form>
+        <form
+          method="post"
+          action="/api/inquiry"
+          class="space-y-8"
+          data-inquiry-form
+          data-fallback-email={business.email || undefined}
+        >
+          <div
+            class="hidden border-l-2 border-error bg-white px-6 py-5"
+            role="alert"
+            tabindex="-1"
+            data-form-status
+          ></div>
+
           <fieldset class="space-y-6">
             <legend class="font-serif text-h3 text-charcoal">About you</legend>
             <div class="grid gap-6 sm:grid-cols-2">
@@ -77,11 +107,11 @@ const nextSteps = [
               <Field
                 name="website"
                 label="Website"
-                type="url"
+                inputmode="url"
                 autocomplete="url"
                 required={false}
                 maxlength={200}
-                hint="Including https://"
+                hint="For example, yourbusiness.com"
                 class="sm:col-span-2"
               />
             </div>
@@ -166,6 +196,20 @@ const nextSteps = [
               <input type="text" name="companyUrl" tabindex="-1" autocomplete="off" />
             </label>
           </div>
+          {hiddenFields.map((name) => (
+            <input type="hidden" name={name} />
+          ))}
+
+          {integrations.turnstileSiteKey && (
+            <div
+              class="cf-turnstile"
+              data-sitekey={integrations.turnstileSiteKey}
+              data-action="inquiry"
+              data-appearance="interaction-only"
+              data-size="flexible"
+              data-theme="light"
+            ></div>
+          )}
 
           <div class="flex flex-col gap-4 border-t border-stone-line pt-8 sm:flex-row sm:items-center sm:justify-between">
             <p class="max-w-md text-sm text-graphite">
@@ -184,7 +228,7 @@ const nextSteps = [
                 </>
               )}
             </p>
-            <Button type="submit" size="lg" data-track="inquiry_submit">
+            <Button type="submit" size="lg" data-submit>
               Send inquiry
             </Button>
           </div>
@@ -228,7 +272,7 @@ const nextSteps = [
                     href={integrations.schedulingUrl}
                     rel="noopener"
                     class="text-forest underline"
-                    data-track="consultation_cta"
+                    data-track="consultation_cta_click"
                   >
                     Schedule a consultation
                   </a>
@@ -248,10 +292,5 @@ const nextSteps = [
 </BaseLayout>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('[data-inquiry-form]');
-  const select = form?.querySelector<HTMLSelectElement>('select[name="service"]');
-  const requested = new URLSearchParams(location.search).get('service');
-  if (select && requested && Array.from(select.options).some((o) => o.value === requested)) {
-    select.value = requested;
-  }
+  import '@/scripts/inquiry-form';
 </script>

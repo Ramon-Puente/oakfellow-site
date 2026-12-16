@@ -15,17 +15,20 @@ npm run dev        # http://localhost:4321
 
 ## Scripts
 
-| Command            | What it does                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------- |
-| `npm run dev`      | Local dev server with drafts visible                                                        |
-| `npm run build`    | Content audit → static build into `dist/` → link check → SEO check. Fails on errors         |
-| `npm run preview`  | Serves the last build locally                                                               |
-| `npm test`         | Content audit, SEO and robots rules, CMS config coverage, colour contrast                   |
-| `npm run check`    | TypeScript and Astro type check                                                             |
-| `npm run audit`    | Content audit only                                                                          |
-| `npm run brand`    | Regenerates logos, favicons and the default social image from the source SVG                |
-| `npm run indexnow` | After a production deploy, tells IndexNow search engines (Bing and others) about live pages |
-| `npm run format`   | Prettier                                                                                    |
+| Command                    | What it does                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Local dev server with drafts visible                                                        |
+| `npm run build`            | Content audit → static build into `dist/` → link check → SEO check. Fails on errors         |
+| `npm run preview`          | Serves the last build locally                                                               |
+| `npm test`                 | Content audit, SEO and robots rules, CMS config coverage, colour contrast, lead system      |
+| `npm run check`            | TypeScript and Astro type check                                                             |
+| `npm run dev:api`          | Serves the last build plus the inquiry API on http://localhost:8788 (Cloudflare runtime)    |
+| `npm run db:migrate:local` | Creates or updates the local lead database                                                  |
+| `npm run notion:schema`    | Read-only comparison of the Notion lead database with the field mapping                     |
+| `npm run audit`            | Content audit only                                                                          |
+| `npm run brand`            | Regenerates logos, favicons and the default social image from the source SVG                |
+| `npm run indexnow`         | After a production deploy, tells IndexNow search engines (Bing and others) about live pages |
+| `npm run format`           | Prettier                                                                                    |
 
 CI (`.github/workflows/ci.yml`) runs formatting, tests, type check, build and `npm audit` on every push and pull request.
 
@@ -54,6 +57,12 @@ scripts/lib/seo-check.mjs        SEO rules checked on the built HTML after every
 src/lib/seo.ts                   Page titles, canonicals and structured data (JSON-LD)
 src/lib/indexing.ts              The list of indexable pages behind sitemap.xml and llms.txt
 docs/seo/keyword-map.md          Which page targets which search intent
+docs/seo/measurement.md          Analytics events and how results are measured
+src/legal/, src/config/legal.ts  Privacy policy and terms templates, and their review switch
+functions/api/inquiry.ts         Inquiry endpoint (Cloudflare Pages Function)
+src/lead/                        Lead system: validation, storage, Notion, email, MailerLite
+workers/lead-retry/              Scheduled Worker that retries deliveries and applies retention
+migrations/                      Lead database schema (Cloudflare D1)
 src/styles/global.css            Design tokens (colours, type scale)
 .pages.yml                       Pages CMS forms
 public/_headers                  Security and caching headers on Cloudflare
@@ -77,6 +86,27 @@ Common tasks:
 - **Team member.** Add a file in `src/content/team/`. `visibility` is `public` (name, photo, bio), `role-only` (role and anonymous bio) or `hidden`. Credentials display only once marked `verified`.
 - **Business details, page titles and descriptions, pricing display, AI crawlers.** Edit the files in `src/data/settings/`, or use the Settings section in Pages CMS.
 
+## Inquiries and leads
+
+The contact form posts to a Cloudflare Pages Function. Each inquiry is checked (spam protection, rate
+limits, validation), stored in a Cloudflare D1 database and only then confirmed to the visitor. It is
+then delivered to the Notion lead database, emailed to Oakfellow, acknowledged to the visitor, and added
+to MailerLite only with newsletter consent. Failed deliveries are retried by a scheduled Worker.
+`INTEGRATIONS_MODE=mock` (the default) logs deliveries instead of calling the real services.
+
+- [docs/LEAD_SYSTEM.md](docs/LEAD_SYSTEM.md): how it works, local development, deployment, operations
+- [docs/NOTION_INTEGRATION.md](docs/NOTION_INTEGRATION.md): connecting the Notion lead database
+- [docs/MAILERLITE_INTEGRATION.md](docs/MAILERLITE_INTEGRATION.md): newsletter groups and double opt-in
+- [docs/mailerlite/](docs/mailerlite/README.md): draft email automations (not active)
+
+## Privacy policy and terms
+
+`/privacy/` and `/terms/` are templates in `src/legal/` for founder and legal review. Until a document is
+marked `reviewed` in `src/config/legal.ts`, it is left out of production builds and navigation, and
+previews show it with a review banner and highlighted `[PLACEHOLDERS]`. The build fails if a reviewed
+document still has placeholders or no effective date. A commercial site that collects personal
+information from California residents needs a privacy policy (CalOPPA), so review it before launch.
+
 ## Search engines
 
 Generated on every build, from the same settings and content as the pages:
@@ -96,7 +126,7 @@ Connect the GitHub repository in the Cloudflare dashboard (Workers & Pages → C
 - Environment variables, **Production**: `SITE_ENV=preview` until launch, then `SITE_ENV=production`. `SITE_URL` defaults to `https://oakfellowco.com`.
 - Environment variables, **Preview**: `SITE_ENV=preview`.
 
-Cloudflare reads the Node version from `.nvmrc`. Secrets for the lead system (Notion, MailerLite, Resend, Turnstile) are added in Cloudflare only, never in this repository.
+Cloudflare reads the Node version from `.nvmrc`. Secrets for the lead system (Notion, MailerLite, Resend, Turnstile) are added in Cloudflare only, never in this repository. The lead database binding, secrets and retry Worker are set up as described in [docs/LEAD_SYSTEM.md](docs/LEAD_SYSTEM.md#deployment).
 
 Connecting the custom domain changes DNS and is done only at launch.
 

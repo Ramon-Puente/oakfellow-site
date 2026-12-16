@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import { business } from '@/config/settings';
+
+/** Shown when a form posted without JavaScript is not accepted. */
+const reasons: Record<string, string> = {
+  invalid: 'Some answers were missing or not in the expected format.',
+  rate_limited: 'Several inquiries were sent from your connection in a short time. Please wait a while.',
+  verification_failed: 'The automated spam check did not complete.',
+  unavailable: 'Our system could not save it just now. Nothing was stored.',
+  forbidden: 'The form was sent from an unexpected page.',
+};
+---
+
+<BaseLayout
+  title="Inquiry not sent"
+  description="Your Oakfellow inquiry could not be sent. Go back to the form to try again, or contact us by email instead."
+  noindex
+>
+  <PageHeader
+    eyebrow="Request a quote"
+    title="Your inquiry was not sent"
+    lead="Use your browser’s back button to return to the form. Your answers are usually still there, so you can check them and send it again."
+  >
+    <p class="mt-8 hidden max-w-2xl text-charcoal" data-reason data-reasons={JSON.stringify(reasons)}></p>
+    <div class="mt-10 flex flex-wrap gap-4">
+      <Button href="/contact/">Return to the form</Button>
+      {business.email && (
+        <Button href={`mailto:${business.email}`} variant="secondary">
+          Email {business.email}
+        </Button>
+      )}
+    </div>
+  </PageHeader>
+</BaseLayout>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-reason]');
+  const reasons = JSON.parse(el?.dataset.reasons ?? '{}') as Record<string, string>;
+  const reason = reasons[new URLSearchParams(location.search).get('reason') ?? ''];
+  if (el && reason) {
+    el.textContent = reason;
+    el.classList.remove('hidden');
+  }
+</script>

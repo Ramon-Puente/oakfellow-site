@@ -1,0 +1,91 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import { business } from '@/config/settings';
+import { link } from '@/config/navigation';
+import { responseTimeLine } from '@/lib/business';
+
+const pricing = link('pricing');
+const process = link('process');
+const steps = [
+  business.responseTime
+    ? `We read your inquiry and reply within ${business.responseTime}, often with a few questions.`
+    : 'We read your inquiry and reply, often with a few questions.',
+  'If it helps, we arrange a short call or look at a sample with sensitive details removed.',
+  'You receive a written proposal with the scope, deliverables, timeline and fixed fee.',
+];
+---
+
+<BaseLayout
+  title="Inquiry received"
+  description="Thank you for contacting Oakfellow. Your inquiry has been received and we will reply with next steps."
+  noindex
+>
+  <PageHeader
+    eyebrow="Inquiry received"
+    title="Thank you. We have your inquiry."
+    lead={['Your message is safely with us.', responseTimeLine()].filter(Boolean).join(' ')}
+  >
+    <p class="mt-8 hidden text-graphite" data-reference>
+      Your reference is{' '}
+      <strong class="font-semibold text-charcoal tabular-nums" data-reference-value></strong>. Please quote it
+      if you contact us about this inquiry.
+    </p>
+  </PageHeader>
+
+  <section aria-labelledby="next-heading" class="py-14 sm:py-20">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-20">
+      <div>
+        <h2 id="next-heading" class="text-h2 text-charcoal">
+          What happens next
+        </h2>
+        <ol class="mt-8 space-y-5">
+          {steps.map((step, i) => (
+            <li class="flex gap-4">
+              <span class="font-serif text-xl text-sage tabular-nums" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span class="text-lead text-charcoal">{step}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-10 max-w-2xl text-graphite">
+          Please do not send passwords, bank details or confidential financial files by email. If we need to
+          see anything, we will agree a safe way to share it.
+        </p>
+      </div>
+      <aside class="space-y-4 lg:border-l lg:border-stone-line lg:pl-10">
+        <h2 class="eyebrow font-sans text-sage-ink">While you wait</h2>
+        <ul class="space-y-3">
+          {pricing && (
+            <li>
+              <a href={pricing.href} class="text-forest underline">
+                How we scope and price engagements
+              </a>
+            </li>
+          )}
+          {process && (
+            <li>
+              <a href={process.href} class="text-forest underline">
+                How an engagement runs
+              </a>
+            </li>
+          )}
+        </ul>
+        <Button href="/" variant="secondary" class="mt-4">
+          Back to the homepage
+        </Button>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const ref = new URLSearchParams(location.search).get('ref') ?? '';
+  if (/^OAK-[0-9A-HJKMNP-TV-Z]{6}$/.test(ref)) {
+    const value = document.querySelector('[data-reference-value]');
+    if (value) value.textContent = ref;
+    document.querySelector('[data-reference]')?.classList.remove('hidden');
+  }
+</script>

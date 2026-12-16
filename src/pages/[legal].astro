@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { env } from '@/config/site';
+import { LEGAL_PLACEHOLDER, legalDocuments, type LegalKey } from '@/config/legal';
+import * as privacy from '@/legal/privacy.md';
+import * as terms from '@/legal/terms.md';
+
+export function getStaticPaths() {
+  return (Object.keys(legalDocuments) as LegalKey[])
+    .filter((legal) => legalDocuments[legal].reviewed || !env.isProduction)
+    .map((legal) => ({ params: { legal } }));
+}
+
+const key = Astro.params.legal as LegalKey;
+const doc = legalDocuments[key];
+const source = { privacy, terms }[key];
+const placeholders = [...new Set(source.rawContent().match(LEGAL_PLACEHOLDER) ?? [])];
+
+if (doc.reviewed && (placeholders.length || !/^\d{4}-\d{2}-\d{2}$/.test(doc.effectiveDate))) {
+  throw new Error(
+    `${doc.title} is marked reviewed but ${placeholders.length ? `still contains ${placeholders.join(', ')}` : 'has no effective date'}.`,
+  );
+}
+
+const effective = doc.effectiveDate
+  ? new Date(`${doc.effectiveDate}T12:00:00Z`).toLocaleDateString('en-US', {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    })
+  : null;
+const html = (await source.compiledContent()).replace(
+  LEGAL_PLACEHOLDER,
+  (match) => `<mark class="bg-brass/25 px-1 text-charcoal">${match}</mark>`,
+);
+---
+
+<BaseLayout title={doc.title} description={doc.description} noindex={!doc.reviewed}>
+  <PageHeader
+    title={doc.title}
+    lead={effective ? `Effective ${effective}.` : undefined}
+    breadcrumbs={[{ label: doc.title, href: `/${key}/` }]}
+  />
+
+  <section class="py-14 sm:py-20">
+    <div class="container-page">
+      {!doc.reviewed && (
+        <Callout title="Template for founder and legal review" class="mb-12 max-w-3xl">
+          <p>
+            This draft is not published in production. It describes how this website currently handles
+            information, but it has not been reviewed by a lawyer. Replace the {placeholders.length}{' '}
+            highlighted placeholders and review notes, then mark it reviewed in{' '}
+            <code>src/config/legal.ts</code> with an effective date.
+          </p>
+        </Callout>
+      )}
+      <div class="prose-oak" set:html={html} />
+    </div>
+  </section>
+</BaseLayout>

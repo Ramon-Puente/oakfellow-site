@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { corePages } from '@/config/pages';
+import { legalDocuments, type LegalKey } from '@/config/legal';
 import { NOINDEX_PATHS } from '@/config/indexing.mjs';
 import { pageSeo } from '@/config/settings';
 import { formatRange } from '@/lib/format';
@@ -30,10 +31,11 @@ export async function getIndexablePages(): Promise<IndexablePage[]> {
     if (!page.ready || seen.has(page.path) || isNoindexPath(page.path)) continue;
     seen.add(page.path);
     const seo = pageSeo[key as keyof typeof pageSeo];
+    const legal = key in legalDocuments ? legalDocuments[key as LegalKey] : undefined;
     pages.push({
       path: page.path,
-      title: seo?.title ?? page.label,
-      description: seo?.description ?? '',
+      title: seo?.title ?? legal?.title ?? page.label,
+      description: seo?.description ?? legal?.description ?? '',
       group: 'Company',
     });
   }

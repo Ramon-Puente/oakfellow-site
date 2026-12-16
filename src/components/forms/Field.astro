@@ -2,6 +2,7 @@
 /*
  * Labelled form control with optional hint. Required fields are the default;
  * optional ones are marked in the label, which is easier to scan than asterisks.
+ * The empty error element is filled by the inquiry form script.
  */
 interface Option {
   value: string;
@@ -13,6 +14,7 @@ interface Props {
   label: string;
   as?: 'input' | 'select' | 'textarea';
   type?: 'text' | 'email' | 'tel' | 'url';
+  inputmode?: 'text' | 'email' | 'tel' | 'url';
   required?: boolean;
   hint?: string;
   autocomplete?: string;
@@ -28,6 +30,7 @@ const {
   label,
   as = 'input',
   type = 'text',
+  inputmode,
   required = true,
   hint,
   autocomplete,
@@ -40,6 +43,7 @@ const {
 
 const id = `inquiry-${name}`;
 const hintId = hint ? `${id}-hint` : undefined;
+const errorId = `${id}-error`;
 const control =
   'mt-2 block w-full rounded-sm border border-graphite bg-white px-3.5 py-2.5 text-charcoal placeholder:text-graphite/70 focus-visible:border-forest';
 ---
@@ -54,6 +58,7 @@ const control =
       {hint}
     </p>
   )}
+  <p id={errorId} class="mt-1 hidden text-sm font-medium text-error" data-error-for={name}></p>
   {as === 'textarea' ? (
     <textarea
       id={id}
@@ -76,6 +81,7 @@ const control =
       id={id}
       name={name}
       type={type}
+      inputmode={inputmode}
       required={required}
       autocomplete={autocomplete}
       maxlength={maxlength}

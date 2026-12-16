@@ -30,7 +30,13 @@ const quoteHref = service ? `${quote.path}?service=${encodeURIComponent(service)
     </div>
     <div class="flex flex-wrap gap-3">
       {showQuote && (
-        <Button href={quoteHref} planned={!quote.ready} variant="inverse" size="lg" data-track="quote_cta">
+        <Button
+          href={quoteHref}
+          planned={!quote.ready}
+          variant="inverse"
+          size="lg"
+          data-track="quote_cta_click"
+        >
           {quote.label}
         </Button>
       )}
@@ -40,7 +46,7 @@ const quoteHref = service ? `${quote.path}?service=${encodeURIComponent(service)
           variant="inverse-outline"
           size="lg"
           rel="noopener"
-          data-track="consultation_cta"
+          data-track="consultation_cta_click"
         >
           Schedule a consultation
         </Button>

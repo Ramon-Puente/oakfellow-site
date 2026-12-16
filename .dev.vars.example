@@ -1,0 +1,23 @@
+# Local secrets for `npm run dev:api` (wrangler pages dev).
+# Copy to .dev.vars (git-ignored). Never commit real keys.
+
+# mock: deliveries are logged, nothing is sent. live: calls Notion, Resend, MailerLite.
+INTEGRATIONS_MODE=mock
+# Lets `astro dev` (port 4321) post to the local API through its proxy.
+ALLOWED_ORIGINS=http://localhost:4321
+
+# Cloudflare's public test secret: always passes. Pair it with
+# PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA in .env.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Only needed with INTEGRATIONS_MODE=live:
+NOTION_API_KEY=
+NOTION_DATA_SOURCE_ID=
+RESEND_API_KEY=
+EMAIL_FROM=Oakfellow <hello@oakfellowco.com>
+EMAIL_REPLY_TO=hello@oakfellowco.com
+NOTIFICATION_RECIPIENT=hello@oakfellowco.com
+MAILERLITE_API_KEY=
+MAILERLITE_GROUP_ID=
+RATE_LIMIT_SALT=
+RETENTION_DAYS=90
