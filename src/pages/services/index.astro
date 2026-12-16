@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { pageSeo } from '@/config/settings';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import ServiceCard from '@/components/ui/ServiceCard.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { getServicesByCategory } from '@/lib/content';
+
+const groups = await getServicesByCategory();
+const { title, description } = pageSeo.services;
+---
+
+<BaseLayout {title} {description} pageType="CollectionPage">
+  <PageHeader
+    eyebrow="Services"
+    title="Practical help with the systems your business runs on."
+    lead="Each service is a focused, fixed-scope project. Tell us the problem; we confirm the scope and a fixed price before any work begins."
+    breadcrumbs={[{ label: 'Services', href: '/services/' }]}
+  />
+
+  {groups.map((group, i) => (
+    <section
+      aria-labelledby={`category-${group.key}`}
+      class:list={['py-16 sm:py-20', i > 0 && 'border-t border-stone-line']}
+    >
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <div>
+          <h2 id={`category-${group.key}`} class="text-h2 text-charcoal">
+            {group.label}
+          </h2>
+          <p class="mt-3 text-graphite">{group.description}</p>
+        </div>
+        <div class="grid gap-10 sm:grid-cols-2">
+          {group.services.map((service) => (
+            <ServiceCard service={service} />
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <CtaBand
+    title="Not sure which service you need?"
+    body="Most problems touch more than one area. Describe what is happening and we will recommend the smallest project that fixes it."
+  />
+</BaseLayout>

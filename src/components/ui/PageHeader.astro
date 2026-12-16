@@ -1,0 +1,28 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { Crumb } from '@/lib/seo';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  breadcrumbs?: Crumb[];
+}
+
+const { title, eyebrow, lead, breadcrumbs } = Astro.props;
+---
+
+<section class="border-b border-stone-line">
+  <div class="container-page pt-8 pb-14 sm:pb-20">
+    {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+    <div class="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <div class="max-w-3xl">
+        {eyebrow && <p class="eyebrow text-sage-ink">{eyebrow}</p>}
+        <h1 class:list={['text-h1 text-charcoal', eyebrow && 'mt-4']}>{title}</h1>
+        {lead && <p class="mt-6 max-w-2xl text-lead text-graphite">{lead}</p>}
+      </div>
+      <slot name="aside" />
+    </div>
+    <slot />
+  </div>
+</section>

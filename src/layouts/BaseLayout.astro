@@ -1,0 +1,97 @@
+---
+import { Font } from 'astro:assets';
+import '@/styles/global.css';
+import Seo, { type SeoProps } from '@/components/seo/Seo.astro';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import EnvironmentBanner from '@/components/layout/EnvironmentBanner.astro';
+import { site } from '@/config/site';
+import {
+  canonicalUrl,
+  faqJsonLd,
+  graph,
+  organizationJsonLd,
+  pageTitle,
+  webPageJsonLd,
+  websiteJsonLd,
+  type Faq,
+  type PageType,
+} from '@/lib/seo';
+
+interface Props extends SeoProps {
+  /** Additional JSON-LD nodes merged into the page graph. */
+  jsonLd?: object[];
+  pageType?: PageType;
+  dateModified?: Date;
+  /** @id of the node the page is primarily about, e.g. a Service. */
+  mainEntityId?: string;
+  /** FAQs rendered on the page; emitted as FAQPage markup from the same data. */
+  faqs?: Faq[];
+  /** Load the comparison serif (brand page only). */
+  loadComparisonFont?: boolean;
+}
+
+const {
+  jsonLd = [],
+  pageType,
+  dateModified,
+  mainEntityId,
+  faqs = [],
+  loadComparisonFont = false,
+  ...seo
+} = Astro.props;
+const url = canonicalUrl(Astro.url.pathname, Astro.site);
+const webPage = webPageJsonLd(
+  {
+    type: pageType,
+    title: pageTitle(seo.title, { isHome: seo.isHome }),
+    description: seo.description ?? site.defaultDescription,
+    url,
+    dateModified,
+    mainEntityId,
+    aboutOrganization: seo.isHome || pageType === 'AboutPage',
+  },
+  Astro.site,
+);
+const structuredData = graph(
+  organizationJsonLd(Astro.site),
+  websiteJsonLd(Astro.site),
+  webPage,
+  ...jsonLd,
+  ...(faqs.length ? [faqJsonLd(faqs, url)] : []),
+);
+---
+
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo {...seo} />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-source-serif" preload={[{ style: 'normal' }]} />
+    {loadComparisonFont && <Font cssVariable="--font-libre-baskerville" />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content={site.themeColor} />
+    <JsonLd data={structuredData} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only z-50 bg-forest px-4 py-3 text-ivory focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to main content
+    </a>
+    <EnvironmentBanner />
+    <Header />
+    <main id="main" class="flex-1" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

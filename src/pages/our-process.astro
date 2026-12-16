@@ -1,0 +1,138 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { pageSeo } from '@/config/settings';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import {
+  confidentiality,
+  engagementDetails,
+  engagementProcess,
+  inquiryGuidance,
+  principles,
+} from '@/data/process';
+import { responseTimeLine, serviceAreaLine } from '@/lib/business';
+
+const { title, description } = pageSeo.process;
+
+const steps = engagementProcess.map((step, i) => ({ ...step, points: engagementDetails[i] ?? [] }));
+const reply = responseTimeLine();
+
+const faqs = [
+  {
+    question: 'How long does a project take?',
+    answer:
+      'It depends on the scope. A focused spreadsheet repair can be quick, while catch-up bookkeeping covering many months takes longer. Your proposal states a delivery date before you commit.',
+  },
+  {
+    question: 'What if the scope changes during the project?',
+    answer:
+      'If we find something that would change the scope, we stop and explain it. Any change to the work or the price is agreed with you in writing before we continue, so there are no surprise bills.',
+  },
+  {
+    question: 'How much of my time will the project need?',
+    answer:
+      'As little as possible. Most of your involvement is at the start, when we agree the scope and get access, and at handover. During delivery we gather questions into batches rather than interrupting you throughout the week.',
+  },
+  {
+    question: 'Where do you work?',
+    answer: `${serviceAreaLine()} Most of the work itself can be done remotely, using each system’s own secure access.`,
+  },
+  {
+    question: 'Can we start with something small?',
+    answer:
+      'Yes. Starting with one focused problem is often the best way to work together. Once it is fixed, you can decide whether anything else is worth doing.',
+  },
+];
+---
+
+<BaseLayout {title} {description} faqs={faqs}>
+  <PageHeader
+    eyebrow="Our process"
+    title="How an Oakfellow project works"
+    lead="Every engagement follows the same four steps, with the scope and a fixed price agreed in writing before any work begins."
+    breadcrumbs={[{ label: 'Our process', href: '/our-process/' }]}
+  />
+
+  <section aria-label="The four steps" class="py-16 sm:py-24">
+    <ol class="container-page space-y-16">
+      {steps.map((step, i) => (
+        <li class="grid gap-6 border-t border-charcoal pt-8 lg:grid-cols-[6rem_1fr_1.2fr] lg:gap-12">
+          <span class="font-serif text-5xl text-sage tabular-nums" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <div>
+            <h2 class="text-h3 text-charcoal">
+              <span class="sr-only">Step {i + 1}: </span>
+              {step.title}
+            </h2>
+            <p class="mt-3 text-lead text-graphite">{step.description}</p>
+          </div>
+          <BulletList
+            items={i === 0 && reply ? [...step.points, reply] : step.points}
+            class="text-graphite lg:pt-1"
+          />
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section aria-labelledby="inquiry-heading" class="bg-stone py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader
+        id="inquiry-heading"
+        eyebrow="Getting in touch"
+        title="What to include in your first message"
+        intro="A short, plain description is all we need to start. The detail comes later, through secure channels, once a project is agreed."
+      />
+      <div class="mt-12 grid gap-8 md:grid-cols-2">
+        <div class="border border-stone-line bg-white p-7 sm:p-9">
+          <h3 class="text-h3 text-charcoal">Helpful to include</h3>
+          <BulletList items={inquiryGuidance.include} marker="sage" class="mt-6 text-graphite" />
+        </div>
+        <div class="border border-stone-line bg-white p-7 sm:p-9">
+          <h3 class="text-h3 text-charcoal">Please do not send</h3>
+          <BulletList items={inquiryGuidance.exclude} class="mt-6 text-graphite" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="confidentiality-heading" class="py-16 sm:py-24">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <SectionHeader
+        id="confidentiality-heading"
+        eyebrow="Confidentiality"
+        title="How your information is handled"
+      />
+      <BulletList items={confidentiality} class="text-lead text-graphite" />
+    </div>
+  </section>
+
+  <section aria-labelledby="principles-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader id="principles-heading" eyebrow="How we work" title="Straightforward by design." />
+      <div class="mt-12 grid gap-12 md:grid-cols-3">
+        {principles.map((p) => (
+          <div class="border-t border-brass pt-6">
+            <h3 class="text-h3 text-charcoal">{p.title}</h3>
+            <p class="mt-3 text-graphite">{p.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+      <h2 id="faq-heading" class="text-h2 text-charcoal">
+        Questions
+      </h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import { pricingSettings } from '@/config/settings';
+import { formatRange } from '@/lib/format';
+
+interface Props {
+  pricing: { from: number; to: number; unit: string; note?: string };
+  /** Compact form for cards: no disclaimer. Callers pass only public pricing (see lib/pricing). */
+  compact?: boolean;
+}
+
+const { pricing, compact = false } = Astro.props;
+---
+
+{compact ? (
+  <p class="text-sm text-graphite">
+    <span class="sr-only">{pricingSettings.rangeLabel}: </span>
+    <span class="font-medium text-charcoal tabular-nums">{formatRange(pricing.from, pricing.to)}</span>{' '}
+    <span aria-hidden="true">typical</span>
+  </p>
+) : (
+  <div class="border-l-2 border-brass pl-5">
+    <p class="eyebrow text-brass-ink">{pricingSettings.rangeLabel}</p>
+    <p class="mt-2 font-serif text-3xl text-charcoal tabular-nums">{formatRange(pricing.from, pricing.to)}</p>
+    <p class="mt-1 text-sm text-graphite">{pricing.unit}</p>
+    {pricing.note && <p class="mt-2 text-sm text-graphite">{pricing.note}</p>}
+    <p class="mt-3 max-w-xs text-xs leading-relaxed text-graphite">{pricingSettings.disclaimer}</p>
+  </div>
+)}

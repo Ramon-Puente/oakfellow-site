@@ -1,0 +1,21 @@
+# Cloudflare Pages redirects — https://developers.cloudflare.com/pages/configuration/redirects/
+# Paths only. Host-level redirects (www → oakfellowco.com) are set up as a
+# Cloudflare redirect rule on the zone at launch; see README.
+
+# Common guesses for the quote page.
+/quote                /contact/   301
+/quote/               /contact/   301
+/request-a-quote      /contact/   301
+/request-a-quote/     /contact/   301
+/get-a-quote          /contact/   301
+/get-a-quote/         /contact/   301
+
+# Old or alternative names for core pages.
+/process              /our-process/  301
+/process/             /our-process/  301
+/how-it-works         /our-process/  301
+/how-it-works/        /our-process/  301
+/about-us             /about/        301
+/about-us/            /about/        301
+/contact-us           /contact/      301
+/contact-us/          /contact/      301

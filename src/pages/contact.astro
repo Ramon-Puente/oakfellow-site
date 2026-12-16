@@ -1,0 +1,257 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Field from '@/components/forms/Field.astro';
+import Button from '@/components/ui/Button.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { business, pageSeo } from '@/config/settings';
+import { link } from '@/config/navigation';
+import { env } from '@/config/site';
+import { integrations } from '@/config/integrations';
+import { inquiryGuidance } from '@/data/process';
+import { budgetOptions, contactMethodOptions, otherServiceOptions, timeframeOptions } from '@/data/inquiry';
+import { responseTimeLine, serviceAreaLine } from '@/lib/business';
+import { getServices } from '@/lib/content';
+
+const services = await getServices();
+const serviceOptions = [
+  ...services.map((s) => ({ value: s.id, label: s.data.navLabel })),
+  ...otherServiceOptions,
+];
+const privacy = link('privacy');
+const reply = responseTimeLine();
+
+const { title, description } = pageSeo.contact;
+
+const nextSteps = [
+  reply
+    ? `We read your message and reply within ${business.responseTime}.`
+    : 'We read your message and reply.',
+  'If needed, we ask a few questions or arrange a short call.',
+  'You receive a written proposal with the scope and a fixed price.',
+];
+---
+
+<BaseLayout {title} {description} pageType="ContactPage">
+  <PageHeader
+    eyebrow="Request a quote"
+    title="Tell us what is not working"
+    lead={[
+      'Describe the problem in plain language.',
+      reply,
+      'You will receive next steps and, once we understand the scope, a fixed price.',
+    ]
+      .filter(Boolean)
+      .join(' ')}
+    breadcrumbs={[{ label: 'Contact', href: '/contact/' }]}
+  />
+
+  <section aria-label="Inquiry form" class="py-14 sm:py-20">
+    <div class="container-page grid gap-14 lg:grid-cols-[1fr_20rem] lg:gap-20">
+      <div>
+        {!env.isProduction && (
+          <Callout title="Preview build: form not connected yet" class="mb-10">
+            <p>
+              Submissions are wired to Notion and email in the lead-system phase. Nothing is sent from here
+              yet.
+            </p>
+          </Callout>
+        )}
+
+        <form method="post" action="/api/inquiry" class="space-y-8" data-inquiry-form>
+          <fieldset class="space-y-6">
+            <legend class="font-serif text-h3 text-charcoal">About you</legend>
+            <div class="grid gap-6 sm:grid-cols-2">
+              <Field name="name" label="Full name" autocomplete="name" maxlength={120} />
+              <Field name="businessName" label="Business name" autocomplete="organization" maxlength={160} />
+              <Field name="email" label="Business email" type="email" autocomplete="email" maxlength={254} />
+              <Field
+                name="phone"
+                label="Phone"
+                type="tel"
+                autocomplete="tel"
+                required={false}
+                maxlength={40}
+              />
+              <Field
+                name="website"
+                label="Website"
+                type="url"
+                autocomplete="url"
+                required={false}
+                maxlength={200}
+                hint="Including https://"
+                class="sm:col-span-2"
+              />
+            </div>
+          </fieldset>
+
+          <fieldset class="space-y-6 border-t border-stone-line pt-8">
+            <legend class="float-left mb-6 w-full font-serif text-h3 text-charcoal">Your project</legend>
+            <Field
+              name="service"
+              label="Service"
+              as="select"
+              options={serviceOptions}
+              placeholderOption="Choose the closest match"
+              class="clear-both"
+            />
+            <Field
+              name="description"
+              label="What is not working?"
+              as="textarea"
+              maxlength={3000}
+              rows={7}
+              hint="A few sentences is enough. Please do not include passwords, account numbers or financial details."
+            />
+            <div class="grid gap-6 sm:grid-cols-2">
+              <Field
+                name="timeframe"
+                label="When do you need it done?"
+                as="select"
+                options={timeframeOptions}
+              />
+              <Field
+                name="budget"
+                label="Budget range"
+                as="select"
+                options={budgetOptions}
+                required={false}
+              />
+            </div>
+          </fieldset>
+
+          <fieldset class="border-t border-stone-line pt-8">
+            <legend class="float-left w-full font-medium text-charcoal">Preferred contact method</legend>
+            <div class="clear-both flex flex-wrap gap-x-8 gap-y-3 pt-3">
+              {contactMethodOptions.map((option, i) => (
+                <label class="flex items-center gap-3 text-charcoal">
+                  <input
+                    type="radio"
+                    name="contactMethod"
+                    value={option.value}
+                    checked={i === 0}
+                    required
+                    class="size-4 accent-forest"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+            <p class="mt-2 text-sm text-graphite">If you choose phone, please include a number above.</p>
+          </fieldset>
+
+          <div class="border-t border-stone-line pt-8">
+            <label class="flex gap-3 text-charcoal">
+              <input
+                type="checkbox"
+                name="marketingConsent"
+                value="yes"
+                class="mt-1 size-4 shrink-0 accent-forest"
+              />
+              <span>
+                Send me occasional practical guides and resources from Oakfellow.
+                <span class="block text-sm text-graphite">
+                  Optional. Your inquiry is never added to a mailing list unless you tick this box, and you
+                  can unsubscribe at any time.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div class="hidden" aria-hidden="true">
+            <label>
+              Leave this field empty
+              <input type="text" name="companyUrl" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-4 border-t border-stone-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+            <p class="max-w-md text-sm text-graphite">
+              We use your details only to respond to your inquiry.{' '}
+              {privacy && (
+                <>
+                  See our{' '}
+                  <a
+                    href={privacy.href}
+                    class="text-forest underline"
+                    data-planned={privacy.planned ? '' : undefined}
+                  >
+                    privacy policy
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+            <Button type="submit" size="lg" data-track="inquiry_submit">
+              Send inquiry
+            </Button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="space-y-10 lg:border-l lg:border-stone-line lg:pl-10">
+        <div>
+          <h2 class="eyebrow font-sans text-sage-ink">What happens next</h2>
+          <ol class="mt-5 space-y-4">
+            {nextSteps.map((step, i) => (
+              <li class="flex gap-4">
+                <span class="font-serif text-xl text-sage tabular-nums" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span class="text-charcoal">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div>
+          <h2 class="eyebrow font-sans text-sage-ink">Please do not send</h2>
+          <BulletList items={inquiryGuidance.exclude} class="mt-5 text-sm text-charcoal" />
+        </div>
+
+        {(business.email || integrations.schedulingUrl) && (
+          <div>
+            <h2 class="eyebrow font-sans text-sage-ink">Other ways to reach us</h2>
+            <ul class="mt-5 space-y-3 text-charcoal">
+              {business.email && (
+                <li>
+                  <a href={`mailto:${business.email}`} class="text-forest underline">
+                    {business.email}
+                  </a>
+                </li>
+              )}
+              {integrations.schedulingUrl && (
+                <li>
+                  <a
+                    href={integrations.schedulingUrl}
+                    rel="noopener"
+                    class="text-forest underline"
+                    data-track="consultation_cta"
+                  >
+                    Schedule a consultation
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
+
+        <div>
+          <h2 class="eyebrow font-sans text-sage-ink">Where we work</h2>
+          <p class="mt-5 text-sm text-charcoal">{serviceAreaLine()}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-inquiry-form]');
+  const select = form?.querySelector<HTMLSelectElement>('select[name="service"]');
+  const requested = new URLSearchParams(location.search).get('service');
+  if (select && requested && Array.from(select.options).some((o) => o.value === requested)) {
+    select.value = requested;
+  }
+</script>

@@ -1,0 +1,742 @@
+# Pages CMS configuration — https://pagescms.org/docs/reference.md
+#
+# Describes the existing content files; it does not change how the site builds.
+# Every save is a commit, and Cloudflare Pages rebuilds from that commit, so the
+# Zod schemas (src/content.config.ts) and the content audit still run on every
+# change. If a save breaks the build, the previous version stays live.
+#
+# Field names must match the schemas exactly. When a schema changes, update the
+# matching field here in the same commit.
+
+media:
+  - name: images
+    label: Images
+    icon: Image01
+    input: src/assets/images
+    # Content files sit two levels below src/, so this relative path lets
+    # Astro find and optimise the image at build time.
+    output: ../../assets/images
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+    maxsize: 5MB
+  - name: downloads
+    label: Downloads
+    icon: Download01
+    input: public/downloads
+    output: /downloads
+    extensions: [xlsx, pdf, docx, csv]
+    rename: safe
+    maxsize: 10MB
+
+settings:
+  content:
+    # Keep keys the forms below do not describe instead of deleting them.
+    merge: true
+
+components:
+  status:
+    type: select
+    label: Status
+    description: '**draft** and **review** are visible on preview builds only. Only **published** entries go live, and only if they pass the content audit.'
+    default: draft
+    options:
+      values: [draft, review, published]
+
+  seo:
+    type: object
+    label: Search engines
+    fields:
+      - name: title
+        type: string
+        label: SEO title (optional)
+        description: 'Overrides the page title in search results. "| Oakfellow" is added automatically. Max 65 characters.'
+        options: { maxlength: 65 }
+      - name: description
+        type: text
+        label: Meta description
+        description: 'Shown under the title in search results. 50–170 characters.'
+        required: true
+        options: { minlength: 50, maxlength: 170 }
+      - name: primaryKeyword
+        type: string
+        label: Primary keyword
+        description: 'The one search phrase this page targets. Two published pages cannot share a primary keyword.'
+        required: true
+      - name: secondaryKeywords
+        type: string
+        label: Secondary keywords
+        list: true
+      - name: noindex
+        type: boolean
+        label: Hide from search engines
+        default: false
+
+  pageSeo:
+    type: object
+    fields:
+      - name: title
+        type: string
+        label: Title
+        description: 'Shown in search results and the browser tab. "| Oakfellow" is added automatically. Max 60 characters.'
+        required: true
+        options: { maxlength: 60 }
+      - name: description
+        type: text
+        label: Meta description
+        description: 'Shown under the title in search results. Aim for 70–160 characters.'
+        required: true
+        options: { minlength: 50, maxlength: 165 }
+      - name: primaryKeyword
+        type: string
+        label: Primary keyword
+        description: "The search phrase this page targets. It cannot repeat another page's primary keyword."
+
+  titledText:
+    type: object
+    list:
+      collapsible: { collapsed: true, summary: '{title}' }
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: description, type: text, required: true }
+
+  faqs:
+    type: object
+    label: FAQs
+    list:
+      collapsible: { collapsed: true, summary: '{question}' }
+    fields:
+      - { name: question, type: string, required: true }
+      - { name: answer, type: text, required: true }
+
+  sources:
+    type: object
+    label: Sources
+    description: 'Public, citable sources for any local or factual claim on the page.'
+    list:
+      collapsible: { collapsed: true, summary: '{publisher}: {title}' }
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: publisher, type: string, required: true }
+      - name: url
+        type: string
+        required: true
+        pattern: { regex: '^https://.+', message: 'Use the full https:// address' }
+      - name: accessed
+        type: date
+        label: Date accessed
+        required: true
+        options: { format: yyyy-MM-dd }
+
+  image:
+    type: object
+    label: Image
+    description: 'Use licensed stock or your own photography. Alt text is required when an image is set (at least 5 characters).'
+    fields:
+      - name: src
+        type: image
+        label: Image file
+        options: { media: images }
+      - name: alt
+        type: string
+        label: Alt text
+      - name: credit
+        type: string
+        label: Credit (optional)
+
+  updatedAt:
+    type: date
+    label: Last updated
+    options: { format: yyyy-MM-dd }
+
+  body:
+    type: rich-text
+    label: Page content
+    options: { media: images }
+
+content:
+  - name: pages
+    label: Pages
+    type: group
+    items:
+      - name: services
+        label: Services
+        icon: Briefcase01
+        type: collection
+        path: src/content/services
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a service }
+        view:
+          fields: [title, category, status, order]
+          sort: [order, title]
+          default: { sort: order, order: asc }
+        fields:
+          - { name: status, component: status }
+          - name: title
+            type: string
+            label: Page title (H1)
+            description: 'The filename you choose when creating becomes the URL, e.g. `quickbooks-cleanup` → /services/quickbooks-cleanup/. Do not rename published services.'
+            required: true
+          - name: navLabel
+            type: string
+            label: Menu label
+            required: true
+            options: { maxlength: 32 }
+          - name: summary
+            type: text
+            description: 'Used on cards and in menus. 30–220 characters.'
+            required: true
+            options: { minlength: 30, maxlength: 220 }
+          - name: category
+            type: select
+            required: true
+            options: { values: [finance, data, operations] }
+          - name: order
+            type: number
+            description: 'Lower numbers appear first.'
+            default: 100
+          - { name: seo, component: seo }
+          - { name: headline, type: string, description: 'Required to publish.' }
+          - { name: problem, type: text, label: Problem statement, description: 'Required to publish.' }
+          - { name: symptoms, type: string, list: true, description: 'At least 3 to publish.' }
+          - { name: useCases, component: titledText, label: Use cases }
+          - { name: deliverables, component: titledText, description: 'At least 3 to publish.' }
+          - { name: process, component: titledText, description: 'At least 3 to publish.' }
+          - { name: clientResponsibilities, type: string, list: true, label: What the client provides }
+          - name: pricing
+            type: object
+            label: Pricing (internal)
+            description: 'Indicative range in whole dollars, kept for internal use. It appears on the site only when "Publish this range" is on here and "Publish price ranges" is on in Settings → Pricing display.'
+            fields:
+              - { name: from, type: number, options: { min: 1 } }
+              - { name: to, type: number, options: { min: 1 } }
+              - { name: unit, type: string, default: per project }
+              - { name: note, type: string }
+              - name: public
+                type: boolean
+                label: Publish this range
+                description: 'Turn on only once this price has been validated.'
+                default: false
+          - name: sampleDeliverables
+            type: object
+            label: Sample deliverables
+            description: 'Illustrative examples only. They are always labelled as illustrative on the site.'
+            list:
+              collapsible: { collapsed: true, summary: '{title}' }
+            fields:
+              - { name: title, type: string, required: true }
+              - { name: description, type: text, required: true }
+              - { name: image, component: image }
+          - { name: capabilities, type: string, list: true, label: What this covers }
+          - { name: faqs, component: faqs, description: 'At least 3 to publish.' }
+          - name: related
+            type: reference
+            label: Related services
+            options: { collection: services, multiple: true, max: 3, label: '{title}', search: title }
+          - { name: image, component: image }
+          - { name: updatedAt, component: updatedAt }
+          - { name: body, component: body }
+
+      - name: industries
+        label: Industries
+        icon: Factory
+        type: collection
+        path: src/content/industries
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add an industry }
+        view:
+          fields: [title, status, order]
+          default: { sort: order, order: asc }
+        fields:
+          - { name: status, component: status }
+          - { name: title, type: string, required: true }
+          - { name: navLabel, type: string, label: Menu label, required: true, options: { maxlength: 40 } }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 220 } }
+          - { name: order, type: number, default: 100 }
+          - { name: seo, component: seo }
+          - {
+              name: problems,
+              component: titledText,
+              label: Common problems,
+              description: 'At least 3 to publish.',
+            }
+          - { name: workflows, component: titledText }
+          - name: examples
+            type: object
+            description: 'Mark anything that is not a real, approved Oakfellow engagement as illustrative.'
+            list:
+              collapsible: { collapsed: true, summary: '{title}' }
+            fields:
+              - { name: title, type: string, required: true }
+              - { name: description, type: text, required: true }
+              - name: kind
+                type: select
+                default: illustrative
+                options: { values: [illustrative, client] }
+          - name: services
+            type: reference
+            label: Relevant services
+            description: 'At least 1 to publish.'
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+          - { name: faqs, component: faqs }
+          - { name: image, component: image }
+          - { name: updatedAt, component: updatedAt }
+          - { name: body, component: body }
+
+      - name: locations
+        label: Service area
+        icon: Location01
+        type: collection
+        path: src/content/locations
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a city }
+        view:
+          primary: city
+          fields: [city, tier, status, order]
+          default: { sort: order, order: asc }
+        fields:
+          - { name: status, component: status }
+          - { name: city, type: string, required: true }
+          - { name: state, type: string, default: CA, options: { minlength: 2, maxlength: 2 } }
+          - name: tier
+            type: select
+            required: true
+            options: { values: [primary, secondary] }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 220 } }
+          - { name: order, type: number, default: 100 }
+          - { name: seo, component: seo }
+          - name: localIndustries
+            component: titledText
+            label: Local industries
+            description: 'At least 2 to publish, each backed by a source below.'
+          - { name: businessProblems, component: titledText, label: Local business problems }
+          - name: serviceDelivery
+            type: text
+            label: How service is delivered here
+            description: 'Required to publish. Be accurate: remote, or in person only if confirmed.'
+          - name: services
+            type: reference
+            description: 'At least 1 to publish.'
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+          - { name: sources, component: sources, description: 'At least 2 to publish.' }
+          - { name: faqs, component: faqs }
+          - name: nearby
+            type: reference
+            label: Nearby cities
+            options: { collection: locations, multiple: true, label: '{city}', search: city }
+          - { name: image, component: image }
+          - { name: updatedAt, component: updatedAt }
+          - { name: body, component: body }
+
+      - name: localServices
+        label: City + service pages
+        icon: MapsLocation01
+        type: collection
+        path: src/content/local-services
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a city + service page }
+        view:
+          fields: [title, status]
+        fields:
+          - { name: status, component: status }
+          - name: location
+            type: reference
+            required: true
+            options: { collection: locations, label: '{city}', search: city }
+          - name: service
+            type: reference
+            required: true
+            options: { collection: services, label: '{title}', search: title }
+          - { name: title, type: string, required: true }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 220 } }
+          - { name: seo, component: seo }
+          - name: demandEvidence
+            type: text
+            label: Evidence of local demand
+            description: 'Required to publish. Why this city needs its own page for this service.'
+          - { name: sources, component: sources, description: 'At least 1 to publish.' }
+          - { name: faqs, component: faqs }
+          - { name: updatedAt, component: updatedAt }
+          - { name: body, component: body }
+
+  - name: knowledge
+    label: Resources
+    type: group
+    items:
+      - name: articles
+        label: Articles
+        icon: News01
+        type: collection
+        path: src/content/articles
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Write an article }
+        view:
+          fields: [title, category, status, publishedAt]
+          default: { sort: publishedAt, order: desc }
+        fields:
+          - { name: status, component: status }
+          - { name: title, type: string, required: true }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 240 } }
+          - name: category
+            type: select
+            required: true
+            options: { values: [bookkeeping, spreadsheets, reporting, cash-flow, data, operations] }
+          - { name: seo, component: seo }
+          - name: author
+            type: reference
+            options: { collection: team, label: '{role}', search: role }
+          - { name: publishedAt, type: date, label: Published, default: '', options: { format: yyyy-MM-dd } }
+          - { name: updatedAt, component: updatedAt, default: '' }
+          - name: financialContent
+            type: boolean
+            label: Contains financial or bookkeeping guidance
+            description: 'If on, the article cannot publish until it is marked reviewed.'
+            default: false
+          - name: reviewStatus
+            type: select
+            label: Review status
+            default: unreviewed
+            options: { values: [unreviewed, reviewed] }
+          - { name: reviewedAt, type: date, label: Reviewed on, default: '', options: { format: yyyy-MM-dd } }
+          - name: relatedServices
+            type: reference
+            label: Related services
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+          - { name: sources, component: sources }
+          - { name: image, component: image }
+          - { name: body, component: body }
+
+      - name: resources
+        label: Downloads
+        icon: Download01
+        type: collection
+        path: src/content/resources
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a download }
+        view:
+          fields: [title, format, gating, status]
+        fields:
+          - { name: status, component: status }
+          - { name: title, type: string, required: true }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 220 } }
+          - { name: seo, component: seo }
+          - name: file
+            type: file
+            required: true
+            options: { media: downloads }
+          - name: format
+            type: select
+            required: true
+            options: { values: [xlsx, pdf, docx, csv] }
+          - name: gating
+            type: select
+            label: Email required?
+            description: '**optional** offers the email list after download; **required** asks for an email first. Nobody is added to a mailing list without opting in.'
+            default: optional
+            options: { values: [none, optional, required] }
+          - { name: mailerliteGroup, type: string, label: MailerLite group ID }
+          - name: relatedServices
+            type: reference
+            label: Related services
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+          - name: relatedArticles
+            type: reference
+            label: Related articles
+            options: { collection: articles, multiple: true, label: '{title}', search: title }
+          - { name: image, component: image }
+          - { name: updatedAt, component: updatedAt }
+          - { name: body, component: body }
+
+      - name: tools
+        label: Business tools
+        icon: Calculator01
+        type: collection
+        path: src/content/tools
+        subfolders: false
+        exclude: [_README.md]
+        # Each tool needs a calculator built in code, so editors cannot create new ones here.
+        operations: { create: false, delete: false, rename: false }
+        view:
+          fields: [title, status]
+        fields:
+          - { name: status, component: status }
+          - { name: title, type: string, required: true }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 220 } }
+          - { name: seo, component: seo }
+          - { name: calculator, type: string, readonly: true, description: 'Set by the developer.' }
+          - { name: assumptions, type: string, list: true }
+          - { name: limitations, type: string, list: true }
+          - { name: faqs, component: faqs }
+          - name: relatedServices
+            type: reference
+            label: Related services
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+          - name: relatedArticles
+            type: reference
+            label: Related articles
+            options: { collection: articles, multiple: true, label: '{title}', search: title }
+          - { name: updatedAt, component: updatedAt }
+          - { name: body, component: body }
+
+      - name: caseStudies
+        label: Case studies
+        icon: Analytics01
+        type: collection
+        path: src/content/case-studies
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a case study }
+        view:
+          fields: [title, type, approved, status]
+        fields:
+          - { name: status, component: status }
+          - { name: title, type: string, required: true }
+          - { name: summary, type: text, required: true, options: { minlength: 30, maxlength: 240 } }
+          - { name: seo, component: seo }
+          - name: type
+            type: select
+            required: true
+            description: '**illustrative**: a demonstration, always labelled as such. **prior-experience**: anonymised work from before Oakfellow; never name the employer or client. **client**: a real Oakfellow engagement, with written client approval.'
+            options: { values: [illustrative, prior-experience, client] }
+          - name: approved
+            type: boolean
+            description: 'Prior-experience and client case studies cannot publish until this is on.'
+            default: false
+          - name: industry
+            type: reference
+            options: { collection: industries, label: '{title}', search: title }
+          - name: services
+            type: reference
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+          - { name: challenge, type: text }
+          - { name: approach, type: text }
+          - { name: outcome, type: text, description: 'Only state results that can be verified.' }
+          - { name: image, component: image }
+          - { name: publishedAt, type: date, label: Published, default: '', options: { format: yyyy-MM-dd } }
+          - { name: body, component: body }
+
+  - name: company
+    label: Company
+    type: group
+    items:
+      - name: team
+        label: Team
+        icon: UserGroup
+        type: collection
+        path: src/content/team
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a team member }
+        view:
+          fields: [name, role, visibility, order]
+          default: { sort: order, order: asc }
+        fields:
+          - name: name
+            type: string
+            description: 'Only shown when visibility is **public**.'
+            required: true
+          - { name: role, type: string, required: true }
+          - name: visibility
+            type: select
+            description: '**public**: name, photo and full bio. **role-only**: role and anonymous bio only. **hidden**: not shown anywhere.'
+            default: role-only
+            options: { values: [public, role-only, hidden] }
+          - name: anonymousBio
+            type: text
+            label: Anonymous bio
+            description: 'Shown when role-only. Describe experience without naming employers or clients.'
+            required: true
+            options: { minlength: 30 }
+          - name: photo
+            component: image
+            label: Photo
+            description: 'Only shown when visibility is public.'
+          - { name: expertise, type: string, list: true }
+          - name: credentials
+            type: object
+            description: 'Only verified credentials are ever shown. Turn on "verified" only after checking the issuer record.'
+            list:
+              collapsible: { collapsed: true, summary: '{name}' }
+            fields:
+              - { name: name, type: string, required: true }
+              - { name: issuer, type: string, required: true }
+              - { name: year, type: number }
+              - { name: verified, type: boolean, default: false }
+          - name: linkedin
+            type: string
+            label: LinkedIn URL
+            pattern: { regex: '^(https://.+)?$', message: 'Use the full https:// address' }
+          - { name: isAuthor, type: boolean, label: Writes articles, default: false }
+          - { name: order, type: number, default: 100 }
+          - { name: body, component: body, label: Full bio (public profiles only) }
+
+      - name: testimonials
+        label: Testimonials
+        icon: Comment01
+        type: collection
+        path: src/content/testimonials
+        subfolders: false
+        exclude: [_README.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        create: { label: Add a testimonial }
+        view:
+          fields: [name, company, approved, consentOnFile]
+        fields:
+          - {
+              name: quote,
+              type: text,
+              required: true,
+              description: 'Exactly as the client wrote or approved it.',
+            }
+          - { name: name, type: string, required: true }
+          - { name: role, type: string }
+          - { name: company, type: string }
+          - name: approved
+            type: boolean
+            description: 'Both this and "consent on file" must be on before the testimonial appears anywhere.'
+            default: false
+          - { name: consentOnFile, type: boolean, label: Written consent on file, default: false }
+          - {
+              name: source,
+              type: string,
+              required: true,
+              description: 'How and when it was obtained, e.g. "Email from client, 2027-03-02".',
+            }
+          - { name: date, type: date, required: true, options: { format: yyyy-MM-dd } }
+          - name: services
+            type: reference
+            options: { collection: services, multiple: true, label: '{title}', search: title }
+
+  - name: siteSettings
+    label: Settings
+    type: group
+    items:
+      - name: business
+        label: Business details
+        icon: Building03
+        type: file
+        path: src/data/settings/business.json
+        operations: false
+        fields:
+          - { name: name, type: string, required: true }
+          - name: legalName
+            type: string
+            label: Legal name
+            description: 'Required before launch. Used in the footer copyright and structured data.'
+          - { name: descriptor, type: string, required: true }
+          - { name: tagline, type: string, required: true }
+          - { name: altTagline, type: string, label: Alternate tagline }
+          - { name: description, type: text, required: true, options: { minlength: 50, maxlength: 300 } }
+          - name: email
+            type: string
+            label: Public email
+            description: 'Required before launch.'
+            pattern: { regex: '^([^@\s]+@[^@\s]+\.[^@\s]+)?$', message: 'Enter a valid email address' }
+          - name: phone
+            type: string
+            description: 'Leave empty unless you want a phone number published.'
+          - name: responseTime
+            type: string
+            label: Reply time
+            description: 'Completes the sentence "We reply within …", e.g. `one business day`. Leave empty to make no promise.'
+          - name: serviceArea
+            type: object
+            label: Service area
+            fields:
+              - { name: region, type: string, required: true }
+              - { name: state, type: string, required: true, options: { minlength: 2, maxlength: 2 } }
+              - { name: remoteDelivery, type: boolean, label: Remote delivery available }
+              - name: inPersonMeetings
+                type: select
+                label: In-person meetings
+                options: { values: ['yes', 'no', unconfirmed] }
+          - name: googleBusinessProfileEligible
+            type: boolean
+            label: Google Business Profile eligible
+            description: 'Only turn on if you meet clients in person in the service area. The build blocks this unless in-person meetings is "yes".'
+          - name: social
+            type: object
+            fields:
+              - name: linkedin
+                type: string
+                label: LinkedIn company page
+                pattern: { regex: '^(https://.+)?$', message: 'Use the full https:// address' }
+
+      - name: pricing
+        label: Pricing display
+        icon: Money03
+        type: file
+        path: src/data/settings/pricing.json
+        operations: false
+        fields:
+          - name: showPricing
+            type: boolean
+            label: Publish price ranges
+            description: 'Master switch. When off, no prices appear anywhere on the site, in search results or in structured data. When on, only services with "Publish this range" turned on show a price; the rest show the fixed-fee engagement panel.'
+          - { name: currency, type: string, readonly: true }
+          - { name: rangeLabel, type: string, label: Range label, required: true }
+          - { name: disclaimer, type: text, required: true, options: { minlength: 20 } }
+
+      - name: seo
+        label: Page titles & descriptions
+        icon: Search01
+        type: file
+        path: src/data/settings/seo.json
+        operations: false
+        description: 'Search titles and descriptions for the fixed pages. Service and other content pages set theirs on the page itself.'
+        fields:
+          - name: pages
+            type: object
+            label: Pages
+            fields:
+              - { name: home, label: Home, component: pageSeo }
+              - { name: services, label: Services overview, component: pageSeo }
+              - { name: about, label: About, component: pageSeo }
+              - { name: team, label: Team, component: pageSeo }
+              - { name: process, label: Our process, component: pageSeo }
+              - { name: pricing, label: Pricing, component: pageSeo }
+              - { name: contact, label: Contact / request a quote, component: pageSeo }
+
+      - name: crawlers
+        label: Search & AI crawlers
+        icon: Robot01
+        type: file
+        path: src/data/settings/crawlers.json
+        operations: false
+        fields:
+          - { name: allowSearchCrawlers, type: boolean, label: Allow search engines }
+          - name: allowAiTrainingCrawlers
+            type: boolean
+            label: Allow AI training crawlers
+            description: 'Search engines and AI answer engines (which cite your pages) stay allowed either way. This only controls crawlers that collect pages to train AI models.'

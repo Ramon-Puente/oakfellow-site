@@ -1,0 +1,25 @@
+---
+interface Props {
+  title?: string;
+  tone?: 'note' | 'illustrative';
+  class?: string;
+}
+
+const { title, tone = 'note', class: className } = Astro.props;
+---
+
+<aside
+  class:list={[
+    'border-l-2 px-6 py-5',
+    tone === 'illustrative' ? 'border-brass bg-white' : 'border-forest bg-stone',
+    className,
+  ]}
+>
+  {tone === 'illustrative' && <p class="eyebrow text-brass-ink">Illustrative example</p>}
+  {title && (
+    <p class:list={['font-serif text-lg text-charcoal', tone === 'illustrative' && 'mt-2']}>{title}</p>
+  )}
+  <div class:list={['text-graphite', (title || tone === 'illustrative') && 'mt-2']}>
+    <slot />
+  </div>
+</aside>

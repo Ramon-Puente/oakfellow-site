@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { pageSeo } from '@/config/settings';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import TeamMember from '@/components/team/TeamMember.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { getTeam } from '@/lib/content';
+
+const team = await getTeam();
+const { title, description } = pageSeo.team;
+---
+
+<BaseLayout {title} {description}>
+  <PageHeader
+    eyebrow="Team"
+    title="The people behind Oakfellow"
+    lead="Oakfellow is a small, focused firm. You work directly with the people doing the work, not an account manager."
+    breadcrumbs={[
+      { label: 'About', href: '/about/' },
+      { label: 'Team', href: '/team/' },
+    ]}
+  />
+
+  <section aria-label="Team members" class="py-16 sm:py-24">
+    <div class="container-page max-w-5xl space-y-14">
+      {team.map((member) => (
+        <TeamMember member={member} showBio headingLevel={2} />
+      ))}
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

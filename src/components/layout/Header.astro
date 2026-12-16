@@ -1,0 +1,143 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import Button from '@/components/ui/Button.astro';
+import NavItem from './NavItem.astro';
+import MobileNav from './MobileNav.astro';
+import { primaryNav, headerCta } from '@/config/navigation';
+import { corePages } from '@/config/pages';
+import { getServicesByCategory, servicePath } from '@/lib/content';
+
+const groups = await getServicesByCategory();
+const inServices = Astro.url.pathname.startsWith('/services/');
+const navLinkClass =
+  'rounded-sm px-3 py-2 text-[0.95rem] text-charcoal transition-colors hover:text-forest aria-[current=page]:text-forest aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:underline-offset-[0.6em]';
+---
+
+<header class="sticky top-0 z-40 border-b border-stone-line bg-ivory/95 backdrop-blur-sm">
+  <div class="container-page flex h-[4.5rem] items-center justify-between gap-6">
+    <a href="/" class="shrink-0 py-2" aria-label="Oakfellow — home">
+      <Logo title="" class="w-36 text-charcoal [--logo-mark:var(--color-forest)] sm:w-40" />
+    </a>
+
+    <nav aria-label="Primary" class="hidden lg:block">
+      <ul class="flex items-center gap-0.5">
+        <li data-services-menu class="flex items-center">
+          <a
+            href={corePages.services.path}
+            class:list={[navLinkClass, 'pr-1']}
+            aria-current={inServices ? 'page' : undefined}
+          >
+            Services
+          </a>
+          {groups.length > 0 && (
+            <button
+              type="button"
+              class="group grid size-8 place-items-center rounded-sm text-charcoal hover:text-forest"
+              aria-expanded="false"
+              aria-controls="services-panel"
+            >
+              <span class="sr-only">Show services menu</span>
+              <svg
+                viewBox="0 0 12 12"
+                class="size-3 transition-transform group-aria-expanded:rotate-180"
+                aria-hidden="true"
+              >
+                <path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+          )}
+        </li>
+        {primaryNav.map((link) => (
+          <li>
+            <NavItem link={link} class={navLinkClass} />
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      {headerCta && (
+        <div class="hidden sm:block">
+          <Button href={headerCta.href} planned={headerCta.planned} size="sm">
+            {headerCta.label}
+          </Button>
+        </div>
+      )}
+      <MobileNav groups={groups} />
+    </div>
+  </div>
+
+  {groups.length > 0 && (
+    <div
+      id="services-panel"
+      hidden
+      class="absolute inset-x-0 top-full hidden border-b border-stone-line bg-ivory shadow-[0_18px_40px_-24px_rgb(37_41_37/0.35)] lg:block"
+    >
+      <div class="container-page grid gap-10 py-10 lg:grid-cols-[repeat(3,1fr)_0.9fr]">
+        {groups.map((group) => (
+          <div>
+            <p class="eyebrow text-sage-ink">{group.label}</p>
+            <p class="mt-1 min-h-10 text-sm text-graphite">{group.description}</p>
+            <ul class="mt-4 space-y-5 border-t border-stone-line pt-5">
+              {group.services.map((service) => (
+                <li>
+                  <a href={servicePath(service.id)} class="group block">
+                    <span class="font-serif text-lg text-charcoal group-hover:text-forest group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                      {service.data.navLabel}
+                    </span>
+                    <span class="mt-1 line-clamp-3 text-sm leading-relaxed text-graphite">
+                      {service.data.summary}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <aside class="bg-stone p-6">
+          <p class="font-serif text-xl text-charcoal">Not sure which service fits?</p>
+          <p class="mt-2 text-sm leading-relaxed text-graphite">
+            Describe the problem in plain language. We will tell you what it takes to fix and what it costs
+            before any work starts.
+          </p>
+          <a
+            href={corePages.services.path}
+            class="mt-5 inline-block text-sm font-medium text-forest underline underline-offset-4"
+          >
+            Compare all services
+          </a>
+        </aside>
+      </div>
+    </div>
+  )}
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLElement>('[data-services-menu]');
+  const button = menu?.querySelector<HTMLButtonElement>('button[aria-controls]');
+  const panel = document.getElementById('services-panel');
+
+  if (menu && button && panel) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+    const inside = (node: EventTarget | null) =>
+      node instanceof Node && (panel.contains(node) || menu.contains(node));
+
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !inside(event.target)) setOpen(false);
+    });
+    panel.addEventListener('focusout', (event) => {
+      if (!inside(event.relatedTarget)) setOpen(false);
+    });
+  }
+</script>

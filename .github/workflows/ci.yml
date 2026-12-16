@@ -1,0 +1,47 @@
+# Verifies every push and pull request. Deployment is handled separately by
+# Cloudflare Pages, which builds the same `npm run build` from the repository.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+      SITE_ENV: preview
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Unit tests (content audit, CMS config, colour contrast)
+        run: npm test
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build (content audit → Astro build → internal link check)
+        run: npm run build
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high

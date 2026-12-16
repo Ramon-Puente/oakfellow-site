@@ -1,0 +1,131 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import TitledList from '@/components/ui/TitledList.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+import TeamMember from '@/components/team/TeamMember.astro';
+import Button from '@/components/ui/Button.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { business, pageSeo } from '@/config/settings';
+import { corePages } from '@/config/pages';
+import { audiences, notOffered } from '@/data/company';
+import { principles } from '@/data/process';
+import { serviceAreaLine } from '@/lib/business';
+import { getTeam } from '@/lib/content';
+
+const team = await getTeam();
+const lead = team[0];
+const inPerson = business.serviceArea.inPersonMeetings === 'yes';
+const { title, description } = pageSeo.about;
+---
+
+<BaseLayout {title} {description} pageType="AboutPage">
+  <PageHeader
+    eyebrow="About Oakfellow"
+    title="A practical firm for finance, data and operations"
+    lead="Oakfellow helps small and mid-sized businesses fix the spreadsheets, books, reports and forecasts they depend on, through focused projects with a fixed price."
+    breadcrumbs={[{ label: 'About', href: '/about/' }]}
+  />
+
+  <section aria-labelledby="what-heading" class="py-16 sm:py-24">
+    <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+      <div>
+        <p class="eyebrow pt-2 text-sage-ink">What we do</p>
+        <h2 id="what-heading" class="mt-4 text-h2 text-charcoal">
+          Focused projects, done properly
+        </h2>
+      </div>
+      <div class="space-y-6 text-lead text-graphite">
+        <p class="font-serif text-[clamp(1.4rem,1.15rem+0.9vw,2rem)] leading-snug text-charcoal">
+          Most businesses do not need a large consulting engagement. They need a specific problem fixed
+          properly: a workbook that keeps breaking, books that have fallen behind, a report that eats a day
+          every month.
+        </p>
+        <p>
+          Oakfellow does that work hands-on, and looks at how it fits into the way the business runs. A
+          cleanup comes with a routine to keep the books current. An automated report comes with checks that
+          catch bad data. A forecast comes with a weekly habit that keeps it useful.
+        </p>
+        <p>
+          Most engagements are one-time projects with a defined deliverable, a fixed price and a clear finish
+          line. When the work is done, your team owns it and can maintain it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="audience-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader
+        id="audience-heading"
+        eyebrow="Who we work with"
+        title="Built for businesses that run on their numbers"
+      />
+      <TitledList items={audiences} class="mt-12" />
+    </div>
+  </section>
+
+  <section aria-labelledby="principles-heading" class="bg-stone py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader id="principles-heading" eyebrow="How we work" title="Straightforward by design." />
+      <div class="mt-12 grid gap-12 md:grid-cols-3">
+        {principles.map((p) => (
+          <div class="border-t border-brass pt-6">
+            <h3 class="text-h3 text-charcoal">{p.title}</h3>
+            <p class="mt-3 text-graphite">{p.description}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-12">
+        <Button href={corePages.process.path} variant="secondary">
+          See how a project works
+        </Button>
+      </div>
+    </div>
+  </section>
+
+  {lead && (
+    <section aria-labelledby="team-heading" class="py-16 sm:py-24">
+      <div class="container-page">
+        <SectionHeader id="team-heading" eyebrow="Leadership" title="Who you will work with" />
+        <div class="mt-12 max-w-5xl">
+          <TeamMember member={lead} />
+        </div>
+        {team.length > 1 && (
+          <div class="mt-10">
+            <Button href={corePages.team.path} variant="ghost">
+              Meet the team
+            </Button>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section aria-labelledby="scope-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page grid gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 id="scope-heading" class="text-h2 text-charcoal">
+          What we do not do
+        </h2>
+        <p class="mt-4 text-graphite">
+          {business.name} is not a CPA firm. We work alongside your accountant and advisors, and we do not
+          provide:
+        </p>
+        <BulletList items={notOffered} class="mt-6 text-charcoal" />
+      </div>
+      <div>
+        <h2 class="text-h2 text-charcoal">Where we work</h2>
+        <p class="mt-4 text-lead text-graphite">{serviceAreaLine()}</p>
+        <p class="mt-4 text-graphite">
+          {inPerson
+            ? 'Most of the work can be done remotely using each system’s own secure access, so we meet in person when it helps the project.'
+            : 'Projects are delivered remotely using each system’s own secure access, with calls and screen sharing whenever they help.'}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

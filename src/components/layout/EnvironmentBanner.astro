@@ -1,0 +1,9 @@
+---
+import { env } from '@/config/site';
+---
+
+{!env.isProduction && (
+  <div class="bg-brass-ink px-4 py-1.5 text-center text-xs font-medium tracking-wide text-ivory">
+    {env.name === 'preview' ? 'Preview build' : 'Local build'} — drafts visible, not indexed by search engines
+  </div>
+)}

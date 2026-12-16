@@ -1,0 +1,40 @@
+---
+import { corePages } from '@/config/pages';
+import { env } from '@/config/site';
+import { engagementPoints } from '@/data/pricing';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const pricing = corePages.pricing;
+const showLink = pricing.ready || !env.isProduction;
+---
+
+<aside
+  aria-labelledby="engagement-heading"
+  class:list={['bg-forest-deep p-7 text-stone sm:p-8 lg:w-[22rem]', className]}
+>
+  <p class="eyebrow text-brass">Fixed-fee engagement</p>
+  <h2 id="engagement-heading" class="mt-3 font-serif text-2xl leading-snug text-ivory">
+    Scoped to your business. Agreed before work begins.
+  </h2>
+  <ul class="mt-6 space-y-3 border-t border-forest-soft pt-6 text-sm">
+    {engagementPoints.map((point) => (
+      <li class="flex gap-3">
+        <span aria-hidden="true" class="mt-2 size-1.5 shrink-0 bg-brass" />
+        <span>{point}</span>
+      </li>
+    ))}
+  </ul>
+  {showLink && (
+    <a
+      href={pricing.path}
+      class="mt-6 inline-block text-sm text-ivory underline decoration-brass underline-offset-4 hover:decoration-ivory"
+      data-planned={pricing.ready ? undefined : ''}
+    >
+      How we scope and price engagements
+    </a>
+  )}
+</aside>

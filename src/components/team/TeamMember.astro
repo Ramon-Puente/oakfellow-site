@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Logo from '@/components/brand/Logo.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+
+interface Props {
+  member: CollectionEntry<'team'>;
+  /** Include the full Markdown bio (public profiles only). */
+  showBio?: boolean;
+  /** Level of the name/role heading; sub-headings sit one level below. */
+  headingLevel?: 2 | 3;
+}
+
+const { member, showBio = false, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const SubHeading = `h${headingLevel + 1}` as 'h3' | 'h4';
+const { data } = member;
+const isPublic = data.visibility === 'public';
+const { Content } = isPublic && showBio ? await render(member) : { Content: null };
+const credentials = data.credentials.filter((c) => c.verified);
+---
+
+<article class="grid gap-8 border-t border-charcoal pt-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
+  {isPublic && data.photo ? (
+    <Image
+      src={data.photo.src}
+      alt={data.photo.alt}
+      width={320}
+      height={320}
+      class="aspect-square w-40 object-cover"
+    />
+  ) : (
+    <div class="grid aspect-square w-40 place-items-center bg-forest text-ivory" aria-hidden="true">
+      <Logo variant="icon" title="" class="w-14 [--logo-mark:var(--color-ivory)]" />
+    </div>
+  )}
+  <div>
+    {isPublic ? (
+      <>
+        <Heading class="text-h3 text-charcoal">{data.name}</Heading>
+        <p class="eyebrow mt-2 text-sage-ink">{data.role}</p>
+      </>
+    ) : (
+      <Heading class="text-h3 text-charcoal">{data.role}</Heading>
+    )}
+    {Content ? (
+      <div class="prose-oak mt-5">
+        <Content />
+      </div>
+    ) : (
+      <p class="mt-4 max-w-2xl text-graphite">{data.anonymousBio}</p>
+    )}
+    {data.expertise.length > 0 && (
+      <div class="mt-6">
+        <SubHeading class="eyebrow font-sans text-sage-ink">Expertise</SubHeading>
+        <BulletList items={data.expertise} class="mt-3 grid gap-x-8 text-sm text-charcoal sm:grid-cols-2" />
+      </div>
+    )}
+    {credentials.length > 0 && (
+      <div class="mt-6">
+        <SubHeading class="eyebrow font-sans text-sage-ink">Credentials</SubHeading>
+        <ul class="mt-3 space-y-1 text-sm text-charcoal">
+          {credentials.map((c) => (
+            <li>
+              {c.name}, {c.issuer}
+              {c.year && `, ${c.year}`}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {isPublic && data.linkedin && (
+      <a href={data.linkedin} rel="noopener me" class="mt-6 inline-block text-sm text-forest underline">
+        LinkedIn profile<span class="sr-only"> for {data.name}</span>
+      </a>
+    )}
+  </div>
+</article>

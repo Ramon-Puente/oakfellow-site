@@ -1,0 +1,204 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+import TitledList from '@/components/ui/TitledList.astro';
+import ProcessSteps from '@/components/ui/ProcessSteps.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import Label from '@/components/ui/Label.astro';
+import { pricingSettings, pageSeo } from '@/config/settings';
+import { serviceCategories } from '@/config/navigation';
+import { alwaysIncluded, engagementModels, feeFactors, quoteSteps } from '@/data/pricing';
+import { responseTimeLine } from '@/lib/business';
+import { getServices, isDraft, servicePath } from '@/lib/content';
+import { formatRange } from '@/lib/format';
+import { publicPricing } from '@/lib/pricing';
+
+const { title, description } = pageSeo.pricing;
+const services = (await getServices()).map((service) => ({ service, pricing: publicPricing(service) }));
+const anyPublic = services.some((s) => s.pricing);
+
+const faqs = [
+  anyPublic
+    ? {
+        question: 'Why do some services show price ranges?',
+        answer:
+          'The ranges show what typical engagements involve so you can plan ahead. Your actual fee depends on the scope and is fixed in your written proposal.',
+      }
+    : {
+        question: 'Why don’t you publish set prices?',
+        answer:
+          'Because no two engagements are the same. A fee set before we understand your files, systems and goals would either include work you do not need or leave out work you do. A short scoping conversation lets us quote one fixed fee for exactly the work required.',
+      },
+  {
+    question: 'Do you charge by the hour?',
+    answer:
+      'No. Every engagement is priced as one fixed fee for an agreed scope, so you know the total before you commit and we carry the risk if the work takes longer than planned.',
+  },
+  {
+    question: 'What does the fee cover?',
+    answer:
+      'Everything in the written scope: the work itself, testing against your own numbers, documentation and a handover walkthrough. Anything outside the scope is listed in the proposal, so nothing is left to assumption.',
+  },
+  {
+    question: 'What if the work turns out to be larger than expected?',
+    answer:
+      'If we discover something that changes the scope, we stop and explain it. Any change to the work or the fee is agreed with you in writing before we continue.',
+  },
+  {
+    question: 'Can a larger project be split into phases?',
+    answer:
+      'Yes. Larger or less certain work can begin with a first phase, such as a review of your files and systems, with its own deliverable and fee. You decide whether to continue once you have seen the results.',
+  },
+  {
+    question: 'Are quotes free?',
+    answer:
+      'Yes. Reviewing your situation and preparing a proposal is free, and there is no obligation to go ahead.',
+  },
+  {
+    question: 'How is payment handled?',
+    answer:
+      'Payment terms, including any deposit, are set out in your proposal so you can review them before you accept.',
+  },
+];
+---
+
+<BaseLayout {title} {description} faqs={faqs}>
+  <PageHeader
+    eyebrow="Pricing"
+    title="Fixed fees for clearly defined work"
+    lead="Every engagement is scoped to your business and priced as one fee, agreed in writing before work begins. You know what you will receive, when it will be delivered and what it will cost before you commit."
+    breadcrumbs={[{ label: 'Pricing', href: '/pricing/' }]}
+  />
+
+  <section aria-labelledby="models-heading" class="py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader
+        id="models-heading"
+        eyebrow="Engagement models"
+        title="How engagements are structured"
+        intro="Whatever the service, you agree one fee for one clearly defined scope. What varies is how the work is staged."
+      />
+      <TitledList items={engagementModels} columns={3} class="mt-12" />
+    </div>
+  </section>
+
+  <section aria-labelledby="factors-heading" class="bg-stone py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader
+        id="factors-heading"
+        eyebrow="What shapes the fee"
+        title="What determines the scope of an engagement"
+        intro="We price the work required, not the hours spent. These are the factors that make one engagement larger than another."
+      />
+      <TitledList items={feeFactors} columns={3} class="mt-12" />
+    </div>
+  </section>
+
+  <section aria-labelledby="quote-heading" class="py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader
+        id="quote-heading"
+        eyebrow="The quotation process"
+        title="From first message to an agreed fee"
+        intro={['A proposal is built around your situation, not a rate card.', responseTimeLine()]
+          .filter(Boolean)
+          .join(' ')}
+      />
+      <div class="mt-12">
+        <ProcessSteps steps={quoteSteps} />
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="included-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <SectionHeader id="included-heading" eyebrow="Every engagement" title="What is always included" />
+      <BulletList items={alwaysIncluded} class="text-lead text-graphite" />
+    </div>
+  </section>
+
+  <section aria-labelledby="services-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeader
+        id="services-heading"
+        eyebrow="Services"
+        title={anyPublic ? 'Typical project ranges' : 'Every service is scoped and quoted the same way'}
+      />
+      <div class="mt-10 overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <caption class="sr-only">{anyPublic ? 'Services and typical project ranges' : 'Services'}</caption>
+          <thead>
+            <tr class="border-b border-charcoal text-sm">
+              <th scope="col" class="py-3 pr-6 font-semibold">
+                Service
+              </th>
+              <th scope="col" class="hidden py-3 pr-6 font-semibold sm:table-cell">
+                Area
+              </th>
+              {anyPublic && (
+                <th scope="col" class="py-3 text-right font-semibold">
+                  {pricingSettings.rangeLabel}
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {services.map(({ service, pricing }) => (
+              <tr class="border-b border-stone-line align-top">
+                <th scope="row" class="py-5 pr-4 font-normal sm:pr-6">
+                  <a
+                    href={servicePath(service.id)}
+                    class="font-serif text-xl text-charcoal hover:text-forest hover:underline"
+                  >
+                    {service.data.navLabel}
+                  </a>
+                  {isDraft(service) && (
+                    <Label tone="draft" class="ml-3 align-middle">
+                      {service.data.status}
+                    </Label>
+                  )}
+                  <p class="mt-1 max-w-xl text-sm text-graphite">{service.data.summary}</p>
+                </th>
+                <td class="hidden py-5 pr-6 text-sm text-graphite sm:table-cell">
+                  {serviceCategories[service.data.category].label}
+                </td>
+                {anyPublic && (
+                  <td class="py-5 text-right whitespace-nowrap">
+                    {pricing ? (
+                      <>
+                        <span class="font-serif text-lg text-charcoal tabular-nums sm:text-xl">
+                          {formatRange(pricing.from, pricing.to)}
+                        </span>
+                        <span class="block text-sm text-graphite">{pricing.unit}</span>
+                      </>
+                    ) : (
+                      <span class="text-sm text-graphite">Quoted individually</span>
+                    )}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {anyPublic && <p class="mt-6 max-w-2xl text-sm text-graphite">{pricingSettings.disclaimer}</p>}
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="border-t border-stone-line py-16 sm:py-24">
+    <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+      <h2 id="faq-heading" class="text-h2 text-charcoal">
+        Questions
+      </h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <CtaBand
+    title="Request a fixed-fee proposal."
+    body="Describe the problem in a few sentences. We reply with next steps and, once the scope is clear, a written proposal with one agreed fee."
+  />
+</BaseLayout>

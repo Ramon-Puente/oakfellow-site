@@ -1,0 +1,95 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Button from '@/components/ui/Button.astro';
+import NavItem from './NavItem.astro';
+import { primaryNav, headerCta, footerNav } from '@/config/navigation';
+import { corePages } from '@/config/pages';
+import { servicePath } from '@/lib/content';
+
+interface Props {
+  groups: { key: string; label: string; services: CollectionEntry<'services'>[] }[];
+}
+
+const { groups } = Astro.props;
+const secondary = [...footerNav.company, ...footerNav.explore].filter(
+  (link) => !primaryNav.some((p) => p.href === link.href),
+);
+---
+
+<details class="group lg:hidden" data-mobile-nav>
+  <summary class="grid size-11 cursor-pointer list-none place-items-center rounded-sm text-charcoal hover:bg-stone [&::-webkit-details-marker]:hidden">
+    <span class="sr-only">Menu</span>
+    <svg viewBox="0 0 24 24" class="size-6 group-open:hidden" aria-hidden="true">
+      <path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+    </svg>
+    <svg viewBox="0 0 24 24" class="hidden size-6 group-open:block" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" fill="none"></path>
+    </svg>
+  </summary>
+
+  <div class="absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-stone-line bg-ivory pb-16">
+    <nav aria-label="Mobile" class="container-page py-8">
+      <a href={corePages.services.path} class="font-serif text-2xl text-charcoal">
+        Services
+      </a>
+      <div class="mt-5 grid gap-7 sm:grid-cols-3">
+        {groups.map((group) => (
+          <div>
+            <p class="eyebrow text-sage-ink">{group.label}</p>
+            <ul class="mt-3 space-y-2.5">
+              {group.services.map((service) => (
+                <li>
+                  <a href={servicePath(service.id)} class="text-charcoal hover:text-forest">
+                    {service.data.navLabel}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <ul class="mt-10 space-y-1 border-t border-stone-line pt-6">
+        {primaryNav.map((link) => (
+          <li>
+            <NavItem link={link} class="block py-2 font-serif text-xl text-charcoal" />
+          </li>
+        ))}
+      </ul>
+
+      {secondary.length > 0 && (
+        <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-2 border-t border-stone-line pt-6 text-sm">
+          {secondary.map((link) => (
+            <li>
+              <NavItem link={link} class="block py-1.5 text-graphite" />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {headerCta && (
+        <Button href={headerCta.href} planned={headerCta.planned} size="lg" class="mt-10 w-full">
+          {headerCta.label}
+        </Button>
+      )}
+    </nav>
+  </div>
+</details>
+
+<script>
+  const nav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  if (nav) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && nav.open) {
+        nav.open = false;
+        nav.querySelector('summary')?.focus();
+      }
+    });
+    nav.addEventListener('toggle', () => {
+      document.documentElement.classList.toggle('overflow-hidden', nav.open);
+    });
+    matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+      if (event.matches) nav.open = false;
+    });
+  }
+</script>

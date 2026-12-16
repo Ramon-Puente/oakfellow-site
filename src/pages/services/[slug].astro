@@ -1,0 +1,246 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import PriceRange from '@/components/ui/PriceRange.astro';
+import EngagementPanel from '@/components/ui/EngagementPanel.astro';
+import ServiceCard from '@/components/ui/ServiceCard.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import DraftBanner from '@/components/ui/DraftBanner.astro';
+import Button from '@/components/ui/Button.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+import TitledList from '@/components/ui/TitledList.astro';
+import ProcessSteps from '@/components/ui/ProcessSteps.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { serviceCategories } from '@/config/navigation';
+import { corePages } from '@/config/pages';
+import { env } from '@/config/site';
+import { confidentiality } from '@/data/process';
+import { getServices, resolveServices, servicePath } from '@/lib/content';
+import { canonicalUrl, serviceJsonLd } from '@/lib/seo';
+import { publicPricing } from '@/lib/pricing';
+
+export const getStaticPaths = (async () => {
+  const services = await getServices();
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  service: CollectionEntry<'services'>;
+}
+
+const { service } = Astro.props;
+const { data } = service;
+const { Content } = await render(service);
+const related = await resolveServices(data.related);
+const pageTitle = data.seo.title ?? data.title;
+const url = canonicalUrl(Astro.url.pathname, Astro.site);
+
+const quote = corePages.quote;
+const showQuote = quote.ready || !env.isProduction;
+const quoteHref = `${quote.path}?service=${encodeURIComponent(service.id)}`;
+const pricing = publicPricing(service);
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={data.seo.description}
+  noindex={data.seo.noindex}
+  dateModified={data.updatedAt}
+  mainEntityId={`${url}#service`}
+  faqs={data.faqs}
+  jsonLd={[
+    serviceJsonLd(
+      {
+        url,
+        name: data.title,
+        serviceType: data.navLabel,
+        description: data.summary,
+        category: serviceCategories[data.category].label,
+        pricing,
+      },
+      Astro.site,
+    ),
+  ]}
+>
+  <DraftBanner status={data.status} />
+  <PageHeader
+    eyebrow={serviceCategories[data.category].label}
+    title={data.headline ?? data.title}
+    lead={data.summary}
+    breadcrumbs={[
+      { label: 'Services', href: '/services/' },
+      { label: data.navLabel, href: servicePath(service.id) },
+    ]}
+  >
+    {pricing ? <PriceRange slot="aside" pricing={pricing} /> : <EngagementPanel slot="aside" />}
+    <div class="mt-9 flex flex-wrap gap-3">
+      {showQuote && (
+        <Button href={quoteHref} planned={!quote.ready} size="lg" data-track="quote_cta">
+          {quote.label}
+        </Button>
+      )}
+      {data.process.length > 0 && (
+        <Button href="#process" variant="secondary" size="lg">
+          How it works
+        </Button>
+      )}
+    </div>
+  </PageHeader>
+
+  {(data.problem || data.symptoms.length > 0) && (
+    <section aria-labelledby="problem-heading" class="py-16 sm:py-20">
+      <div class="container-page grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+        <div>
+          <p class="eyebrow text-sage-ink">The problem</p>
+          <h2 id="problem-heading" class="mt-3 text-h2 text-charcoal">
+            {data.navLabel}
+          </h2>
+          {data.problem && <p class="mt-6 text-lead text-graphite">{data.problem}</p>}
+        </div>
+        {data.symptoms.length > 0 && (
+          <div class="border border-stone-line bg-white p-7 sm:p-9">
+            <h3 class="eyebrow font-sans text-brass-ink">Signs you need this</h3>
+            <BulletList items={data.symptoms} marker="sage" class="mt-6 text-charcoal" />
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section aria-label="About this service" class="border-t border-stone-line py-16 sm:py-20">
+    <div class="container-page grid gap-14 lg:grid-cols-[1fr_18rem] lg:gap-20">
+      <div class="prose-oak">
+        <Content />
+      </div>
+      {data.capabilities.length > 0 && (
+        <aside aria-labelledby="capabilities-heading" class="lg:border-l lg:border-stone-line lg:pl-10">
+          <h2 id="capabilities-heading" class="eyebrow font-sans text-sage-ink">
+            What this covers
+          </h2>
+          <BulletList items={data.capabilities} class="mt-5 text-charcoal" />
+        </aside>
+      )}
+    </div>
+  </section>
+
+  {data.useCases.length > 0 && (
+    <section aria-labelledby="use-cases-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">Typical projects</p>
+        <h2 id="use-cases-heading" class="mt-3 max-w-3xl text-h2 text-charcoal">
+          Where this helps
+        </h2>
+        <TitledList items={data.useCases} class="mt-12" />
+      </div>
+    </section>
+  )}
+
+  {data.deliverables.length > 0 && (
+    <section aria-labelledby="deliverables-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <div>
+          <p class="eyebrow text-sage-ink">Deliverables</p>
+          <h2 id="deliverables-heading" class="mt-3 text-h2 text-charcoal">
+            What you receive
+          </h2>
+        </div>
+        <div>
+          <TitledList items={data.deliverables} />
+          {showQuote && (
+            <div class="mt-12 flex flex-col gap-5 border border-stone-line bg-white p-7 sm:flex-row sm:items-center sm:justify-between">
+              <p class="font-serif text-xl text-charcoal">Ready to scope your project?</p>
+              <Button href={quoteHref} planned={!quote.ready} data-track="quote_cta">
+                {quote.label}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {data.process.length > 0 && (
+    <section id="process" aria-labelledby="process-heading" class="bg-stone py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">How it works</p>
+        <h2 id="process-heading" class="mt-3 text-h2 text-charcoal">
+          How the project runs
+        </h2>
+        <div class="mt-12">
+          <ProcessSteps steps={data.process} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section aria-label="Working together" class="py-16 sm:py-20">
+    <div class="container-page grid gap-14 lg:grid-cols-2 lg:gap-20">
+      {data.clientResponsibilities.length > 0 && (
+        <div>
+          <h2 class="text-h3 text-charcoal">What we need from you</h2>
+          <BulletList items={data.clientResponsibilities} class="mt-6 text-graphite" />
+        </div>
+      )}
+      <div>
+        <h2 class="text-h3 text-charcoal">How your information is handled</h2>
+        <BulletList items={confidentiality} marker="sage" class="mt-6 text-graphite" />
+      </div>
+    </div>
+  </section>
+
+  {data.sampleDeliverables.length > 0 && (
+    <section aria-labelledby="samples-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">Examples</p>
+        <h2 id="samples-heading" class="mt-3 text-h2 text-charcoal">
+          What the work can look like
+        </h2>
+        <p class="mt-4 max-w-2xl text-graphite">
+          Illustrative examples of the kind of deliverable this service produces. They are demonstrations, not
+          descriptions of client projects.
+        </p>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          {data.sampleDeliverables.map((sample) => (
+            <Callout tone="illustrative" title={sample.title}>
+              <p>{sample.description}</p>
+            </Callout>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {data.faqs.length > 0 && (
+    <section aria-labelledby="faq-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <h2 id="faq-heading" class="text-h2 text-charcoal">
+          Questions
+        </h2>
+        <FaqList faqs={data.faqs} />
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section aria-labelledby="related-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page">
+        <h2 id="related-heading" class="text-h2 text-charcoal">
+          Related services
+        </h2>
+        <div class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((s) => (
+            <ServiceCard service={s} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand
+    service={service.id}
+    body="Describe the problem in a few sentences. We reply with next steps and, once we understand the scope, a fixed price."
+  />
+</BaseLayout>

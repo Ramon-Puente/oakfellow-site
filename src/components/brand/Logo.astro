@@ -1,0 +1,25 @@
+---
+import { logoSvgs, type LogoVariant } from './logo-svgs';
+
+interface Props {
+  variant?: LogoVariant;
+  /** Accessible name. Pass an empty string when the logo sits inside a labelled link. */
+  title?: string;
+  class?: string;
+}
+
+const { variant = 'horizontal', title = 'Oakfellow', class: className } = Astro.props;
+const logo = logoSvgs[variant];
+const decorative = title === '';
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`0 0 ${logo.width} ${logo.height}`}
+  class:list={['block h-auto', className]}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : title}
+  aria-hidden={decorative ? 'true' : undefined}
+  focusable="false"
+  set:html={(decorative ? '' : `<title>${title}</title>`) + logo.body}
+/>

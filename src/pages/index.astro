@@ -1,0 +1,180 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import ServiceCard from '@/components/ui/ServiceCard.astro';
+import ProcessSteps from '@/components/ui/ProcessSteps.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import TitledList from '@/components/ui/TitledList.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import { business, pageSeo } from '@/config/settings';
+import { audiences, generalFaqs } from '@/data/company';
+import { serviceAreaLine } from '@/lib/business';
+import { corePages } from '@/config/pages';
+import { env } from '@/config/site';
+import { engagementProcess, principles } from '@/data/process';
+import { getServices, getServicesByCategory, servicePath } from '@/lib/content';
+
+const groups = await getServicesByCategory();
+const visibleServices = new Set((await getServices()).map((s) => s.id));
+
+const symptoms = [
+  {
+    text: 'Our main spreadsheet breaks every time someone touches it.',
+    service: 'excel-spreadsheet-solutions',
+  },
+  { text: 'The books are months behind and tax season is coming.', service: 'quickbooks-cleanup' },
+  { text: 'Someone spends every Monday rebuilding the same report.', service: 'reporting-automation' },
+  { text: 'The bank, QuickBooks and our sales system never agree.', service: 'data-reconciliation' },
+  {
+    text: 'We cannot see the numbers that matter without asking three people.',
+    service: 'dashboard-development',
+  },
+  { text: 'We do not know what cash looks like six weeks from now.', service: 'cash-flow-forecasting' },
+];
+
+const quote = corePages.quote;
+const showQuote = quote.ready || !env.isProduction;
+---
+
+<BaseLayout isHome title={pageSeo.home.title} description={pageSeo.home.description} faqs={generalFaqs}>
+  <section class="border-b border-stone-line">
+    <div class="container-page grid gap-14 py-16 sm:py-24 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-20">
+      <div>
+        <p class="eyebrow text-sage-ink">{business.descriptor}</p>
+        <h1 class="mt-5 text-display text-charcoal">
+          Better systems.
+          <br />
+          Stronger businesses.
+        </h1>
+        <p class="mt-7 max-w-xl text-lead text-graphite">
+          Oakfellow fixes the spreadsheets, books and reports that small and mid-sized businesses run on,
+          through clearly scoped projects with a fixed price agreed before work begins.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          {showQuote && (
+            <Button href={quote.path} planned={!quote.ready} size="lg" data-track="quote_cta">
+              {quote.label}
+            </Button>
+          )}
+          <Button href={corePages.services.path} variant="secondary" size="lg">
+            Explore our services
+          </Button>
+        </div>
+      </div>
+
+      <div class="border border-stone-line bg-white p-7 sm:p-9">
+        <p class="eyebrow text-brass-ink">Sound familiar?</p>
+        <ul class="mt-6 divide-y divide-stone-line">
+          {symptoms.map(({ text, service }) => (
+            <li class="flex gap-4 py-3.5">
+              <span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 bg-sage" />
+              {visibleServices.has(service) ? (
+                <a
+                  href={servicePath(service)}
+                  class="font-serif text-[1.08rem] leading-snug text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
+                >
+                  {text}
+                </a>
+              ) : (
+                <span class="font-serif text-[1.08rem] leading-snug text-charcoal">{text}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-b border-stone-line">
+    <div class="container-page grid gap-8 py-16 sm:py-20 lg:grid-cols-[1fr_1.6fr]">
+      <p class="eyebrow pt-2 text-sage-ink">What we do</p>
+      <p class="font-serif text-[clamp(1.4rem,1.15rem+0.9vw,2rem)] leading-snug text-charcoal">
+        Oakfellow solves practical finance, data and operations problems. Most engagements are one-time
+        projects with a defined deliverable, a fixed price and a clear finish line, so you get a working
+        result rather than an open-ended retainer.
+      </p>
+    </div>
+  </section>
+
+  {groups.length > 0 && (
+    <section aria-labelledby="services-heading" class="py-20 sm:py-28">
+      <div class="container-page">
+        <SectionHeader
+          id="services-heading"
+          eyebrow="Services"
+          title="Practical fixes for the systems your business runs on."
+          intro="Six focused services across finance, data and operations. Each one starts with a clear scope and ends with something your team can use and maintain."
+        />
+        <div class="mt-16 space-y-16">
+          {groups.map((group) => (
+            <div class="grid gap-8 lg:grid-cols-[14rem_1fr] lg:gap-16">
+              <div>
+                <h3 class="eyebrow font-sans text-charcoal">{group.label}</h3>
+                <p class="mt-2 text-sm text-graphite">{group.description}</p>
+              </div>
+              <div class="grid gap-10 sm:grid-cols-2">
+                {group.services.map((service) => (
+                  <ServiceCard service={service} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section aria-labelledby="audience-heading" class="border-t border-stone-line py-20 sm:py-28">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+      <div>
+        <SectionHeader
+          id="audience-heading"
+          eyebrow="Who we work with"
+          title="Businesses that run on their numbers."
+        />
+        <p class="mt-6 text-graphite">{serviceAreaLine()}</p>
+      </div>
+      <TitledList items={audiences} />
+    </div>
+  </section>
+
+  <section aria-labelledby="process-heading" class="bg-stone py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeader
+        id="process-heading"
+        eyebrow="How it works"
+        title="A clear path from problem to finished work."
+        intro="Every engagement follows the same four steps, so you always know what happens next and what it costs."
+      />
+      <div class="mt-14">
+        <ProcessSteps steps={engagementProcess} />
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="principles-heading" class="py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeader id="principles-heading" eyebrow="How we work" title="Straightforward by design." />
+      <div class="mt-14 grid gap-12 md:grid-cols-3">
+        {principles.map((p) => (
+          <div class="border-t border-brass pt-6">
+            <h3 class="text-h3 text-charcoal">{p.title}</h3>
+            <p class="mt-3 text-graphite">{p.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="border-t border-stone-line py-20 sm:py-28">
+    <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+      <h2 id="faq-heading" class="text-h2 text-charcoal">
+        Questions
+      </h2>
+      <FaqList faqs={generalFaqs} />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

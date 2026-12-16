@@ -1,0 +1,16 @@
+---
+interface Props {
+  status: string;
+}
+
+const { status } = Astro.props;
+---
+
+{status !== 'published' && (
+  <div role="note" class="border-b border-brass bg-white">
+    <p class="container-page py-3 text-sm text-brass-ink">
+      <strong class="font-semibold uppercase tracking-[0.12em]">{status}</strong> — this page is not
+      published. It is visible in local and preview builds only and will not appear in production.
+    </p>
+  </div>
+)}

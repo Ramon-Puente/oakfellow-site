@@ -1,0 +1,50 @@
+---
+import Button from './Button.astro';
+import { corePages } from '@/config/pages';
+import { env } from '@/config/site';
+import { integrations } from '@/config/integrations';
+
+interface Props {
+  title?: string;
+  body?: string;
+  /** Preselects the service on the inquiry form. */
+  service?: string;
+}
+
+const {
+  title = 'Tell us what is not working.',
+  body = 'Share a few sentences about the problem. We reply with clear next steps, a scope and a fixed price before any work begins.',
+  service,
+} = Astro.props;
+
+const quote = corePages.quote;
+const showQuote = quote.ready || !env.isProduction;
+const quoteHref = service ? `${quote.path}?service=${encodeURIComponent(service)}` : quote.path;
+---
+
+<section class="on-dark bg-forest text-ivory">
+  <div class="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_auto] lg:items-center">
+    <div class="max-w-2xl">
+      <h2 class="text-h2 text-ivory">{title}</h2>
+      <p class="mt-4 text-lead text-stone">{body}</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {showQuote && (
+        <Button href={quoteHref} planned={!quote.ready} variant="inverse" size="lg" data-track="quote_cta">
+          {quote.label}
+        </Button>
+      )}
+      {integrations.schedulingUrl && (
+        <Button
+          href={integrations.schedulingUrl}
+          variant="inverse-outline"
+          size="lg"
+          rel="noopener"
+          data-track="consultation_cta"
+        >
+          Schedule a consultation
+        </Button>
+      )}
+    </div>
+  </div>
+</section>

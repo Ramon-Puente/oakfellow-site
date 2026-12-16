@@ -1,0 +1,86 @@
+---
+/*
+ * Labelled form control with optional hint. Required fields are the default;
+ * optional ones are marked in the label, which is easier to scan than asterisks.
+ */
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  name: string;
+  label: string;
+  as?: 'input' | 'select' | 'textarea';
+  type?: 'text' | 'email' | 'tel' | 'url';
+  required?: boolean;
+  hint?: string;
+  autocomplete?: string;
+  maxlength?: number;
+  rows?: number;
+  options?: Option[];
+  placeholderOption?: string;
+  class?: string;
+}
+
+const {
+  name,
+  label,
+  as = 'input',
+  type = 'text',
+  required = true,
+  hint,
+  autocomplete,
+  maxlength,
+  rows = 6,
+  options = [],
+  placeholderOption = 'Select one',
+  class: className,
+} = Astro.props;
+
+const id = `inquiry-${name}`;
+const hintId = hint ? `${id}-hint` : undefined;
+const control =
+  'mt-2 block w-full rounded-sm border border-graphite bg-white px-3.5 py-2.5 text-charcoal placeholder:text-graphite/70 focus-visible:border-forest';
+---
+
+<div class={className}>
+  <label for={id} class="block font-medium text-charcoal">
+    {label}
+    {!required && <span class="font-normal text-graphite"> (optional)</span>}
+  </label>
+  {hint && (
+    <p id={hintId} class="mt-1 text-sm text-graphite">
+      {hint}
+    </p>
+  )}
+  {as === 'textarea' ? (
+    <textarea
+      id={id}
+      name={name}
+      rows={rows}
+      required={required}
+      maxlength={maxlength}
+      aria-describedby={hintId}
+      class={control}
+    />
+  ) : as === 'select' ? (
+    <select id={id} name={name} required={required} aria-describedby={hintId} class={control}>
+      <option value="">{placeholderOption}</option>
+      {options.map((o) => (
+        <option value={o.value}>{o.label}</option>
+      ))}
+    </select>
+  ) : (
+    <input
+      id={id}
+      name={name}
+      type={type}
+      required={required}
+      autocomplete={autocomplete}
+      maxlength={maxlength}
+      aria-describedby={hintId}
+      class={control}
+    />
+  )}
+</div>

@@ -1,0 +1,21 @@
+{
+  "name": "Oakfellow",
+  "legalName": "",
+  "descriptor": "Finance · Data · Operations",
+  "tagline": "Better systems. Stronger businesses.",
+  "altTagline": "Making business work better.",
+  "description": "Oakfellow helps small and medium-sized businesses repair spreadsheets, clean up their books, automate reporting and forecast cash flow through clearly scoped, fixed-price projects.",
+  "email": "hello@oakfellowco.com",
+  "phone": "",
+  "responseTime": "one business day",
+  "serviceArea": {
+    "region": "Greater Sacramento",
+    "state": "CA",
+    "remoteDelivery": true,
+    "inPersonMeetings": "yes"
+  },
+  "googleBusinessProfileEligible": false,
+  "social": {
+    "linkedin": ""
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "pages": {
+    "home": {
+      "title": "Excel, QuickBooks & Reporting Help in Sacramento",
+      "description": "Oakfellow fixes the spreadsheets, books, reports and forecasts small businesses depend on. Fixed-price projects across Greater Sacramento, in person or remote.",
+      "primaryKeyword": "small business finance and data consultant sacramento"
+    },
+    "services": {
+      "title": "Finance, Data and Operations Services",
+      "description": "Fixed-scope Excel repair, QuickBooks cleanup, reporting automation, data reconciliation, dashboards and cash flow forecasting for small and midsize businesses.",
+      "primaryKeyword": "small business finance and data services"
+    },
+    "about": {
+      "title": "About Oakfellow",
+      "description": "Oakfellow is a finance, data and operations firm helping small and mid-sized businesses fix the spreadsheets, books, reports and forecasts they depend on.",
+      "primaryKeyword": "about oakfellow"
+    },
+    "team": {
+      "title": "Our Team",
+      "description": "The people behind Oakfellow. You work directly with the people doing the work on your finance, data and operations project.",
+      "primaryKeyword": "oakfellow team"
+    },
+    "process": {
+      "title": "Our Process: How a Fixed-Price Project Works",
+      "description": "How an Oakfellow project works: describe the problem, agree a written scope and fixed price, focused delivery, and a documented handover your team can maintain.",
+      "primaryKeyword": "fixed-price consulting project process"
+    },
+    "pricing": {
+      "title": "Pricing: Fixed-Fee Engagements",
+      "description": "How Oakfellow prices work: individually scoped engagements, a transparent written proposal and one fixed fee agreed before any work begins.",
+      "primaryKeyword": "fixed-fee finance and data consulting"
+    },
+    "contact": {
+      "title": "Request a Quote",
+      "description": "Tell Oakfellow what is not working. Describe the problem in plain language and receive next steps and a fixed-price proposal.",
+      "primaryKeyword": "request a quote"
+    }
+  }
+}

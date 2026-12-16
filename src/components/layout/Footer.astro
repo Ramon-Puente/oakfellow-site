@@ -1,0 +1,88 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import NavItem from './NavItem.astro';
+import { footerNav } from '@/config/navigation';
+import { business } from '@/config/settings';
+import { getServices, servicePath } from '@/lib/content';
+import { serviceAreaLine as areaLine } from '@/lib/business';
+
+const services = await getServices();
+const year = new Date().getFullYear();
+const serviceAreaLine = areaLine();
+
+const columns = [
+  { title: 'Company', links: footerNav.company },
+  { title: 'Explore', links: footerNav.explore },
+].filter((c) => c.links.length > 0);
+---
+
+<footer class="on-dark bg-forest-deep text-stone">
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-[1.3fr_1fr_0.8fr_0.8fr]">
+    <div class="max-w-sm">
+      <a href="/" aria-label="Oakfellow — home" class="inline-block">
+        <Logo title="" class="w-48 text-ivory [--logo-mark:var(--color-ivory)]" />
+      </a>
+      <p class="eyebrow mt-5 text-brass">{business.descriptor}</p>
+      <p class="mt-5 font-serif text-xl text-ivory">{business.tagline}</p>
+      <p class="mt-3 text-sm leading-relaxed">{serviceAreaLine}</p>
+      {business.email && (
+        <p class="mt-4 text-sm">
+          <a
+            href={`mailto:${business.email}`}
+            class="text-ivory underline underline-offset-4"
+            data-track="email_click"
+          >
+            {business.email}
+          </a>
+        </p>
+      )}
+    </div>
+
+    {services.length > 0 && (
+      <nav aria-labelledby="footer-services">
+        <h2 id="footer-services" class="eyebrow font-sans text-brass">
+          Services
+        </h2>
+        <ul class="mt-5 space-y-2.5 text-sm">
+          {services.map((s) => (
+            <li>
+              <a href={servicePath(s.id)} class="hover:text-ivory hover:underline hover:underline-offset-4">
+                {s.data.navLabel}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {columns.map((col) => (
+      <nav aria-labelledby={`footer-${col.title.toLowerCase()}`}>
+        <h2 id={`footer-${col.title.toLowerCase()}`} class="eyebrow font-sans text-brass">
+          {col.title}
+        </h2>
+        <ul class="mt-5 space-y-2.5 text-sm">
+          {col.links.map((link) => (
+            <li>
+              <NavItem link={link} class="hover:text-ivory hover:underline hover:underline-offset-4" />
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+
+  <div class="border-t border-forest-soft">
+    <div class="container-page flex flex-col gap-3 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {year} {business.legalName || business.name}. All rights reserved.
+      </p>
+      <ul class="flex gap-5">
+        {footerNav.legal.map((link) => (
+          <li>
+            <NavItem link={link} class="hover:text-ivory hover:underline hover:underline-offset-4" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</footer>

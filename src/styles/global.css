@@ -1,0 +1,249 @@
+@import 'tailwindcss';
+
+/*
+ * Oakfellow design tokens.
+ * Contrast rules (verified by tests/contrast.test.mjs):
+ *   - sage and brass are decorative on light backgrounds; use the *-ink
+ *     variants for any text set in those hues.
+ *   - brass on forest is acceptable for large text and UI accents only.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-forest: #263e33;
+  --color-forest-deep: #1b2d25;
+  --color-forest-soft: #3a5546;
+  --color-sage: #83917d;
+  --color-sage-ink: #5f6c5a;
+  --color-sage-tint: #dfe3dc;
+  --color-ivory: #f7f5ee;
+  --color-charcoal: #252925;
+  --color-graphite: #4a4f49;
+  --color-brass: #b49a65;
+  --color-brass-ink: #7a653a;
+  --color-stone: #e4e2da;
+  --color-stone-line: #cfccc1;
+  --color-error: #9b2c2c;
+  --color-success: #2f5a3f;
+
+  --text-display: clamp(2.6rem, 1.75rem + 3.4vw, 4.5rem);
+  --text-display--line-height: 1.05;
+  --text-h1: clamp(2.25rem, 1.7rem + 2.2vw, 3.4rem);
+  --text-h1--line-height: 1.1;
+  --text-h2: clamp(1.75rem, 1.45rem + 1.2vw, 2.5rem);
+  --text-h2--line-height: 1.18;
+  --text-h3: clamp(1.3rem, 1.2rem + 0.4vw, 1.55rem);
+  --text-h3--line-height: 1.3;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3rem);
+  --text-lead--line-height: 1.6;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7;
+  --text-eyebrow: 0.78rem;
+  --text-eyebrow--line-height: 1.4;
+
+  --tracking-eyebrow: 0.16em;
+  --tracking-heading: -0.012em;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --container-page: 76rem;
+  --container-prose: 42rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-heading);
+  --font-source-serif: var(--font-source-serif);
+  --font-libre-baskerville: var(--font-libre-baskerville);
+}
+
+:root {
+  --font-heading: var(--font-source-serif);
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-inter);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+    color: inherit;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-tint);
+    color: var(--color-charcoal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-ivory);
+  }
+
+  .logo-mark {
+    fill: var(--logo-mark, currentColor);
+  }
+
+  .logo-type,
+  .logo-descriptor {
+    fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Long-form content rendered from Markdown/MDX. */
+  .prose-oak {
+    max-width: var(--container-prose);
+    color: var(--color-charcoal);
+  }
+  .prose-oak > * + * {
+    margin-top: 1.15em;
+  }
+  .prose-oak > :first-child {
+    margin-top: 0;
+  }
+  .prose-oak h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    margin-top: 2.2em;
+  }
+  .prose-oak h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    margin-top: 1.8em;
+  }
+  .prose-oak h2 + *,
+  .prose-oak h3 + * {
+    margin-top: 0.6em;
+  }
+  .prose-oak a {
+    color: var(--color-forest);
+    text-decoration: underline;
+  }
+  .prose-oak a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .prose-oak ul,
+  .prose-oak ol {
+    padding-left: 1.25em;
+  }
+  .prose-oak ul {
+    list-style: square;
+  }
+  .prose-oak ol {
+    list-style: decimal;
+  }
+  .prose-oak li + li {
+    margin-top: 0.4em;
+  }
+  .prose-oak li::marker {
+    color: var(--color-sage-ink);
+  }
+  .prose-oak blockquote {
+    border-left: 2px solid var(--color-brass);
+    padding-left: 1.25em;
+    font-family: var(--font-heading);
+    font-size: 1.15em;
+    color: var(--color-graphite);
+  }
+  .prose-oak strong {
+    font-weight: 600;
+  }
+  .prose-oak table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-oak th {
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-charcoal);
+    padding: 0.6em 0.75em 0.6em 0;
+  }
+  .prose-oak td {
+    border-bottom: 1px solid var(--color-stone-line);
+    padding: 0.6em 0.75em 0.6em 0;
+    vertical-align: top;
+  }
+  .prose-oak code {
+    font-size: 0.9em;
+    background: var(--color-stone);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+  }
+  .prose-oak hr {
+    border: 0;
+    border-top: 1px solid var(--color-stone-line);
+    margin-block: 2.5em;
+  }
+}

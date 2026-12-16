@@ -1,0 +1,61 @@
+---
+import { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION } from 'astro:env/server';
+import { site, env, absoluteUrl } from '@/config/site';
+import { NOINDEX_PATHS } from '@/config/indexing.mjs';
+import { canonicalUrl, pageTitle } from '@/lib/seo';
+
+export interface SeoProps {
+  title?: string;
+  description?: string;
+  /** Path or absolute URL of the social image (1200×630). */
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  isHome?: boolean;
+}
+
+const {
+  title,
+  description = site.defaultDescription,
+  image = site.defaultOgImage,
+  imageAlt = site.ogImageAlt,
+  noindex = false,
+  type = 'website',
+  isHome = false,
+} = Astro.props as SeoProps;
+
+const fullTitle = pageTitle(title, { isHome });
+const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
+const imageUrl = absoluteUrl(image, Astro.site);
+const pathNoindex = NOINDEX_PATHS.some((p) => Astro.url.pathname.startsWith(p));
+const robots = !env.indexable
+  ? 'noindex, nofollow'
+  : noindex || pathNoindex
+    ? 'noindex, follow'
+    : 'index, follow';
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.locale.replace('-', '_')} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+{GOOGLE_SITE_VERIFICATION && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />}
+{BING_SITE_VERIFICATION && <meta name="msvalidate.01" content={BING_SITE_VERIFICATION} />}

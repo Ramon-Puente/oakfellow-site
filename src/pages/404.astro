@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { corePages } from '@/config/pages';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container-page py-24 sm:py-32">
+    <p class="eyebrow text-sage-ink">404 — Page not found</p>
+    <h1 class="mt-5 max-w-2xl text-h1 text-charcoal">This page does not exist, or it has moved.</h1>
+    <p class="mt-6 max-w-xl text-lead text-graphite">
+      Check the address, or head to one of the pages below. If you followed a link on this site, it may have
+      been updated.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href={corePages.home.path} size="lg">
+        Go to the homepage
+      </Button>
+      <Button href={corePages.services.path} variant="secondary" size="lg">
+        Browse services
+      </Button>
+    </div>
+  </section>
+</BaseLayout>

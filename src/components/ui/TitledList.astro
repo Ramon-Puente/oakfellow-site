@@ -1,0 +1,25 @@
+---
+interface Props {
+  items: { title: string; description: string }[];
+  columns?: 2 | 3;
+  headingLevel?: 'h3' | 'h4';
+  class?: string;
+}
+
+const { items, columns = 2, headingLevel: Heading = 'h3', class: className } = Astro.props;
+---
+
+<ul
+  class:list={[
+    'grid gap-x-12 gap-y-10',
+    columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
+    className,
+  ]}
+>
+  {items.map((item) => (
+    <li class="border-t border-stone-line pt-5">
+      <Heading class="font-serif text-xl text-charcoal">{item.title}</Heading>
+      <p class="mt-2 text-graphite">{item.description}</p>
+    </li>
+  ))}
+</ul>

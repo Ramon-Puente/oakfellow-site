@@ -1,0 +1,21 @@
+---
+import type { NavLink } from '@/config/navigation';
+
+interface Props {
+  link: NavLink;
+  class?: string;
+}
+
+const { link, class: className } = Astro.props;
+const current = link.href !== '/' && Astro.url.pathname.startsWith(link.href);
+---
+
+<a
+  href={link.href}
+  class:list={[className, link.planned && 'opacity-55']}
+  aria-current={current ? 'page' : undefined}
+  data-planned={link.planned ? '' : undefined}
+  title={link.planned ? 'Planned page — not built yet' : undefined}
+>
+  {link.label}
+</a>

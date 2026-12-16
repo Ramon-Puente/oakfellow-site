@@ -1,0 +1,21 @@
+---
+interface Props {
+  items: string[];
+  marker?: 'brass' | 'sage';
+  class?: string;
+}
+
+const { items, marker = 'brass', class: className } = Astro.props;
+---
+
+<ul class:list={['space-y-3', className]}>
+  {items.map((item) => (
+    <li class="flex gap-3">
+      <span
+        aria-hidden="true"
+        class:list={['mt-2.5 size-1.5 shrink-0', marker === 'brass' ? 'bg-brass' : 'bg-sage']}
+      />
+      <span>{item}</span>
+    </li>
+  ))}
+</ul>

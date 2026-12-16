@@ -1,0 +1,443 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Logo from '@/components/brand/Logo.astro';
+import Button from '@/components/ui/Button.astro';
+import Label from '@/components/ui/Label.astro';
+import Callout from '@/components/ui/Callout.astro';
+import PriceRange from '@/components/ui/PriceRange.astro';
+import ProcessSteps from '@/components/ui/ProcessSteps.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import ServiceCard from '@/components/ui/ServiceCard.astro';
+import { contrast } from '@/lib/color';
+import { engagementProcess } from '@/data/process';
+import { getServices } from '@/lib/content';
+
+const [sampleService] = await getServices();
+
+const palette = [
+  {
+    name: 'Forest',
+    token: 'forest',
+    hex: '#263E33',
+    role: 'Primary. Buttons, links, dark sections.',
+    swatch: 'bg-forest',
+  },
+  {
+    name: 'Sage',
+    token: 'sage',
+    hex: '#83917D',
+    role: 'Secondary. Accents and large type only.',
+    swatch: 'bg-sage',
+  },
+  { name: 'Ivory', token: 'ivory', hex: '#F7F5EE', role: 'Page background.', swatch: 'bg-ivory' },
+  {
+    name: 'Charcoal',
+    token: 'charcoal',
+    hex: '#252925',
+    role: 'Body text and headings.',
+    swatch: 'bg-charcoal',
+  },
+  {
+    name: 'Brass',
+    token: 'brass',
+    hex: '#B49A65',
+    role: 'Sparing accent: rules, markers, small details.',
+    swatch: 'bg-brass',
+  },
+  {
+    name: 'Stone',
+    token: 'stone',
+    hex: '#E4E2DA',
+    role: 'Panels and quiet backgrounds.',
+    swatch: 'bg-stone',
+  },
+  {
+    name: 'White',
+    token: 'white',
+    hex: '#FFFFFF',
+    role: 'Cards, inputs and data surfaces.',
+    swatch: 'bg-white',
+  },
+];
+
+const support = [
+  { name: 'Sage ink', hex: '#5F6C5A', role: 'Small text in the sage hue.', swatch: 'bg-sage-ink' },
+  { name: 'Brass ink', hex: '#7A653A', role: 'Small text in the brass hue.', swatch: 'bg-brass-ink' },
+  { name: 'Graphite', hex: '#4A4F49', role: 'Secondary text.', swatch: 'bg-graphite' },
+  { name: 'Forest deep', hex: '#1B2D25', role: 'Footer background.', swatch: 'bg-forest-deep' },
+];
+
+const ratio = (a: string, b: string) => contrast(a, b).toFixed(1);
+const grade = (r: number) => (r >= 4.5 ? 'AA text' : r >= 3 ? 'Large text / UI' : 'Decorative only');
+
+const logos = [
+  {
+    variant: 'horizontal',
+    label: 'Primary horizontal',
+    bg: 'bg-ivory',
+    cls: 'w-64 text-charcoal [--logo-mark:var(--color-forest)]',
+  },
+  {
+    variant: 'horizontal',
+    label: 'Horizontal on forest',
+    bg: 'bg-forest',
+    cls: 'w-64 text-ivory [--logo-mark:var(--color-ivory)]',
+  },
+  {
+    variant: 'horizontalDescriptor',
+    label: 'With descriptor',
+    bg: 'bg-white',
+    cls: 'w-72 text-charcoal [--logo-mark:var(--color-forest)]',
+  },
+  {
+    variant: 'stacked',
+    label: 'Stacked',
+    bg: 'bg-stone',
+    cls: 'w-40 text-charcoal [--logo-mark:var(--color-forest)]',
+  },
+  { variant: 'icon', label: 'Icon', bg: 'bg-ivory', cls: 'w-20 text-forest' },
+  { variant: 'icon', label: 'Icon on forest', bg: 'bg-forest', cls: 'w-20 text-ivory' },
+] as const;
+
+const downloads = [
+  ['Horizontal, for light backgrounds (SVG)', '/brand/oakfellow-horizontal-on-light.svg'],
+  ['Horizontal, for dark backgrounds (SVG)', '/brand/oakfellow-horizontal-on-dark.svg'],
+  ['Horizontal, for light backgrounds (PNG)', '/brand/oakfellow-horizontal-on-light.png'],
+  ['With descriptor (SVG)', '/brand/oakfellow-horizontal-descriptor-on-light.svg'],
+  ['Stacked (SVG)', '/brand/oakfellow-stacked-on-light.svg'],
+  ['Icon (SVG)', '/brand/oakfellow-icon-on-light.svg'],
+  ['Icon (PNG, 1024 px)', '/brand/oakfellow-icon-on-light.png'],
+  ['Social sharing image (PNG)', '/og/default.png'],
+];
+
+const serifs = [
+  {
+    name: 'Source Serif 4',
+    note: 'Current heading face. Variable font, one file for all weights.',
+    cls: 'font-source-serif',
+  },
+  {
+    name: 'Libre Baskerville',
+    note: 'Alternative. More traditional, wider, two weights.',
+    cls: 'font-libre-baskerville',
+  },
+];
+---
+
+<BaseLayout
+  title="Brand system"
+  description="Oakfellow logo, colour, typography and component reference."
+  noindex
+  loadComparisonFont
+>
+  <PageHeader
+    eyebrow="Internal reference"
+    title="Oakfellow brand system"
+    lead="Logo, colour, typography and interface components. This page is not indexed and is not linked from the site navigation."
+    breadcrumbs={[{ label: 'Brand system', href: '/brand/' }]}
+  />
+
+  <section aria-labelledby="logo-heading" class="container-page py-16 sm:py-20">
+    <h2 id="logo-heading" class="text-h2">
+      Logo
+    </h2>
+    <p class="mt-3 max-w-2xl text-graphite">
+      The mark is three chevron tiers on a trunk: an oak reduced to structure. The wordmark is Source Serif 4
+      Semibold, set in capitals with wide tracking and converted to outlines so it renders identically
+      everywhere.
+    </p>
+    <div class="mt-10 grid gap-px border border-stone-line bg-stone-line sm:grid-cols-2 lg:grid-cols-3">
+      {logos.map((l) => (
+        <figure class:list={['flex min-h-56 flex-col justify-between p-8', l.bg]}>
+          <div class="grid flex-1 place-items-center">
+            <Logo variant={l.variant} class={l.cls} />
+          </div>
+          <figcaption
+            class:list={['mt-6 text-xs tracking-wide', l.bg === 'bg-forest' ? 'text-stone' : 'text-graphite']}
+          >
+            {l.label}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-2">
+      <div>
+        <h3 class="text-h3">Usage</h3>
+        <div class="prose-oak mt-4">
+          <ul>
+            <li>Keep clear space around the logo equal to the height of one chevron tier on every side.</li>
+            <li>Minimum width: 120 px for the horizontal logo, 20 px for the icon.</li>
+            <li>
+              Use the forest or charcoal logo on light backgrounds and the ivory or white logo on forest.
+            </li>
+            <li>
+              Do not recolour the mark in brass or sage, stretch it, add effects, or re-typeset the wordmark.
+            </li>
+            <li>
+              Use the icon alone only where the Oakfellow name already appears nearby, or for favicons and
+              avatars.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-h3">Downloads</h3>
+        <ul class="mt-4 divide-y divide-stone-line border-y border-stone-line text-sm">
+          {downloads.map(([label, href]) => (
+            <li>
+              <a href={href} class="flex justify-between gap-4 py-3 text-forest hover:underline" download>
+                {label}
+                <span aria-hidden="true">↓</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="colour-heading" class="border-t border-stone-line py-16 sm:py-20">
+    <div class="container-page">
+      <h2 id="colour-heading" class="text-h2">
+        Colour
+      </h2>
+      <p class="mt-3 max-w-2xl text-graphite">
+        Contrast ratios are calculated against ivory (the page background) and forest. Brass and sage are
+        decorative on light backgrounds; their ink variants exist for small text.
+      </p>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {palette.map((c) => {
+          const onIvory = contrast(c.hex, '#F7F5EE');
+          return (
+            <div class="border border-stone-line bg-white">
+              <div class:list={['h-28 border-b border-stone-line', c.swatch]} />
+              <div class="p-5">
+                <p class="font-serif text-lg">{c.name}</p>
+                <p class="font-mono text-sm text-graphite">{c.hex}</p>
+                <p class="mt-2 text-sm text-graphite">{c.role}</p>
+                {c.token !== 'ivory' && (
+                  <p class="mt-3 text-xs text-graphite">
+                    On ivory:{' '}
+                    <span class="font-medium text-charcoal tabular-nums">{onIvory.toFixed(1)}:1</span> —{' '}
+                    {grade(onIvory)}
+                  </p>
+                )}
+                {c.token !== 'forest' && (
+                  <p class="text-xs text-graphite">
+                    On forest:{' '}
+                    <span class="font-medium text-charcoal tabular-nums">{ratio(c.hex, '#263E33')}:1</span>
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <h3 class="mt-14 text-h3">Supporting tones</h3>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {support.map((c) => (
+          <div class="flex items-center gap-4">
+            <div class:list={['size-14 shrink-0 border border-stone-line', c.swatch]} />
+            <div>
+              <p class="font-medium">
+                {c.name} <span class="font-mono text-xs text-graphite">{c.hex}</span>
+              </p>
+              <p class="text-sm text-graphite">
+                {c.role} {ratio(c.hex, '#F7F5EE')}:1 on ivory.
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="type-heading" class="border-t border-stone-line py-16 sm:py-20">
+    <div class="container-page">
+      <h2 id="type-heading" class="text-h2">
+        Typography
+      </h2>
+      <p class="mt-3 max-w-2xl text-graphite">
+        Headings use a serif; everything else uses Inter. Both heading candidates are shown below at identical
+        sizes. To switch the site, change <code class="bg-stone px-1">--font-heading</code> in{' '}
+        <code class="bg-stone px-1">src/styles/global.css</code>.
+      </p>
+
+      <div class="mt-10 grid gap-px border border-stone-line bg-stone-line lg:grid-cols-2">
+        {serifs.map((s) => (
+          <div class="bg-white p-8 sm:p-10">
+            <p class="eyebrow text-sage-ink">{s.name}</p>
+            <p class="mt-1 text-sm text-graphite">{s.note}</p>
+            <div class:list={['mt-8', s.cls]}>
+              <p class="text-display leading-[1.05]">Better systems.</p>
+              <p class="mt-6 text-h2">Reporting that refreshes itself every Monday.</p>
+              <p class="mt-4 text-h3">What a 13-week cash flow forecast shows you</p>
+            </div>
+            <p class="mt-5 max-w-prose text-graphite">
+              Inter body copy: most engagements are one-time projects with a defined deliverable, a fixed
+              price and a clear finish line. Figures align in tables:{' '}
+              <span class="tabular-nums">$1,250.00 · $980.40</span>.
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="mt-14 text-h3">Scale</h3>
+      <dl class="mt-6 divide-y divide-stone-line border-y border-stone-line">
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Display</dt>
+          <dd class="font-serif text-display">Stronger businesses</dd>
+        </div>
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Heading 1</dt>
+          <dd class="font-serif text-h1">QuickBooks cleanup and catch-up</dd>
+        </div>
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Heading 2</dt>
+          <dd class="font-serif text-h2">Typical symptoms</dd>
+        </div>
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Heading 3</dt>
+          <dd class="font-serif text-h3">What you receive</dd>
+        </div>
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Lead</dt>
+          <dd class="text-lead text-graphite">A short paragraph that introduces a page or section.</dd>
+        </div>
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Body</dt>
+          <dd>Body text at 17 px with a 1.7 line height for comfortable reading on every screen.</dd>
+        </div>
+        <div class="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+          <dt class="text-sm text-graphite">Eyebrow</dt>
+          <dd class="eyebrow text-sage-ink">Finance · Data · Operations</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section aria-labelledby="components-heading" class="border-t border-stone-line py-16 sm:py-20">
+    <div class="container-page">
+      <h2 id="components-heading" class="text-h2">
+        Components
+      </h2>
+
+      <h3 class="mt-10 text-h3">Buttons</h3>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <Button href="/services/">Primary</Button>
+        <Button href="/services/" variant="secondary">
+          Secondary
+        </Button>
+        <Button href="/services/" variant="ghost">
+          Text link
+        </Button>
+        <Button href="/services/" size="sm">
+          Small
+        </Button>
+        <Button href="/services/" size="lg">
+          Large
+        </Button>
+      </div>
+      <div class="on-dark mt-4 flex flex-wrap gap-3 bg-forest p-6">
+        <Button href="/services/" variant="inverse">
+          Inverse
+        </Button>
+        <Button href="/services/" variant="inverse-outline">
+          Inverse outline
+        </Button>
+      </div>
+
+      <h3 class="mt-14 text-h3">Labels and callouts</h3>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Label>Neutral</Label>
+        <Label tone="illustrative">Illustrative</Label>
+        <Label tone="draft">Draft</Label>
+      </div>
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <Callout title="A note">
+          Callouts highlight a constraint, tip or definition within long-form content.
+        </Callout>
+        <Callout tone="illustrative" title="A 12-location retailer reconciling card payouts">
+          Demonstrations are always labelled so they are never mistaken for client work.
+        </Callout>
+      </div>
+
+      <h3 class="mt-14 text-h3">Indicative pricing</h3>
+      <div class="mt-6">
+        <PriceRange pricing={{ from: 500, to: 1500, unit: 'per project' }} />
+      </div>
+
+      {sampleService && (
+        <>
+          <h3 class="mt-14 text-h3">Service card</h3>
+          <div class="mt-6 max-w-md">
+            <ServiceCard service={sampleService} headingLevel="h3" />
+          </div>
+        </>
+      )}
+
+      <h3 class="mt-14 text-h3">Process steps</h3>
+      <div class="mt-6">
+        <ProcessSteps steps={engagementProcess} />
+      </div>
+
+      <h3 class="mt-14 text-h3">FAQ (works without JavaScript)</h3>
+      <div class="mt-6 max-w-3xl">
+        <FaqList
+          headingLevel="h4"
+          faqs={[
+            {
+              question: 'How is the fixed price determined?',
+              answer:
+                'Sample answer. Prices are set after reviewing the scope, the condition of the data and the deliverables.',
+            },
+            {
+              question: 'What do you need from us to get started?',
+              answer:
+                'Sample answer. Usually a short conversation and read-only access to the relevant files or systems.',
+            },
+          ]}
+        />
+      </div>
+
+      <h3 class="mt-14 text-h3">Data table</h3>
+      <div class="prose-oak mt-6 max-w-3xl">
+        <table>
+          <caption class="mb-3 text-left text-sm text-graphite">
+            Sample table styling (illustrative figures)
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Week</th>
+              <th scope="col">Receipts</th>
+              <th scope="col">Payments</th>
+              <th scope="col">Closing cash</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>$42,300</td>
+              <td>$38,900</td>
+              <td>$61,400</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>$35,100</td>
+              <td>$44,200</td>
+              <td>$52,300</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>$47,800</td>
+              <td>$39,600</td>
+              <td>$60,500</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

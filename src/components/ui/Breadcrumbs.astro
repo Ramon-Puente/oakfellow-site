@@ -1,0 +1,40 @@
+---
+import JsonLd from '@/components/seo/JsonLd.astro';
+import { breadcrumbJsonLd, graph, type Crumb } from '@/lib/seo';
+
+interface Props {
+  /** Trail excluding Home, ending with the current page. */
+  items: Crumb[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...items];
+---
+
+<nav aria-label="Breadcrumb" class:list={['text-sm', className]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-graphite">
+    {trail.map((crumb, i) => {
+      const last = i === trail.length - 1;
+      return (
+        <li class="flex items-center gap-2">
+          {last ? (
+            <span aria-current="page" class="text-charcoal">
+              {crumb.label}
+            </span>
+          ) : (
+            <>
+              <a href={crumb.href} class="hover:text-forest hover:underline hover:underline-offset-4">
+                {crumb.label}
+              </a>
+              <span aria-hidden="true" class="text-sage">
+                /
+              </span>
+            </>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+<JsonLd data={graph(breadcrumbJsonLd(trail, Astro.site))} />
