@@ -82,7 +82,9 @@ Every entry has a `status`: `draft`, `review` or `published`. Only `published` e
 Common tasks:
 
 - **New service.** Add a file in `src/content/services/` (the filename becomes the URL). It appears automatically in the navigation, footer, services hub and sitemap once published.
-- **New city.** Add a file in `src/content/locations/` with at least two sources backing its local details.
+- **New industry.** Add a file in `src/content/industries/` with at least three industry-specific problems and one linked service. Service pages link to every industry that lists them.
+- **New city.** Add a file in `src/content/locations/` with at least two official sources backing its local details, and remove the city from Settings → Business details → Other communities served. Until a city is researched, keep it in that list: it is named on `/locations/` without a thin page of its own.
+- **City + service page** (`/locations/<city>/<service>/`). Add a file in `src/content/local-services/` only with evidence of distinct local demand (recorded in `demandEvidence`). It goes live only when both the city and the service are published.
 - **Team member.** Add a file in `src/content/team/`. `visibility` is `public` (name, photo, bio), `role-only` (role and anonymous bio) or `hidden`. Credentials display only once marked `verified`.
 - **Business details, page titles and descriptions, pricing display, AI crawlers.** Edit the files in `src/data/settings/`, or use the Settings section in Pages CMS.
 

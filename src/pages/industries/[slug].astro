@@ -1,0 +1,138 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import ServiceCard from '@/components/ui/ServiceCard.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import DraftBanner from '@/components/ui/DraftBanner.astro';
+import Button from '@/components/ui/Button.astro';
+import TitledList from '@/components/ui/TitledList.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { corePages } from '@/config/pages';
+import { env } from '@/config/site';
+import { getIndustries, industryPath, resolveServices } from '@/lib/content';
+
+export const getStaticPaths = (async () => {
+  const industries = await getIndustries();
+  return industries.map((industry) => ({ params: { slug: industry.id }, props: { industry } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  industry: CollectionEntry<'industries'>;
+}
+
+const { industry } = Astro.props;
+const { data } = industry;
+const { Content } = await render(industry);
+const services = await resolveServices(data.services);
+const quote = corePages.quote;
+const showQuote = quote.ready || !env.isProduction;
+---
+
+<BaseLayout
+  title={data.seo.title ?? data.title}
+  description={data.seo.description}
+  noindex={data.seo.noindex}
+  dateModified={data.updatedAt}
+  faqs={data.faqs}
+>
+  <DraftBanner status={data.status} />
+  <PageHeader
+    eyebrow="Industries"
+    title={data.title}
+    lead={data.summary}
+    breadcrumbs={[
+      { label: 'Industries', href: '/industries/' },
+      { label: data.navLabel, href: industryPath(industry.id) },
+    ]}
+  >
+    {showQuote && (
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Button href={quote.path} planned={!quote.ready} size="lg" data-track="quote_cta_click">
+          {quote.label}
+        </Button>
+      </div>
+    )}
+  </PageHeader>
+
+  {data.problems.length > 0 && (
+    <section aria-labelledby="problems-heading" class="py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">Common problems</p>
+        <h2 id="problems-heading" class="mt-3 max-w-3xl text-h2 text-charcoal">
+          Where the numbers break down
+        </h2>
+        <TitledList items={data.problems} columns={3} class="mt-12" />
+      </div>
+    </section>
+  )}
+
+  <section
+    aria-label={`About ${data.navLabel.toLowerCase()}`}
+    class="border-t border-stone-line py-16 sm:py-20"
+  >
+    <div class="container-page prose-oak max-w-3xl">
+      <Content />
+    </div>
+  </section>
+
+  {data.workflows.length > 0 && (
+    <section aria-labelledby="workflows-heading" class="bg-stone py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">Workflows</p>
+        <h2 id="workflows-heading" class="mt-3 max-w-3xl text-h2 text-charcoal">
+          What we typically work on
+        </h2>
+        <TitledList items={data.workflows} class="mt-12" />
+      </div>
+    </section>
+  )}
+
+  {data.examples.length > 0 && (
+    <section aria-labelledby="examples-heading" class="py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">Examples</p>
+        <h2 id="examples-heading" class="mt-3 text-h2 text-charcoal">
+          What a project can look like
+        </h2>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          {data.examples.map((example) => (
+            <Callout tone={example.kind === 'illustrative' ? 'illustrative' : 'note'} title={example.title}>
+              <p>{example.description}</p>
+            </Callout>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {services.length > 0 && (
+    <section aria-labelledby="services-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page">
+        <h2 id="services-heading" class="text-h2 text-charcoal">
+          Relevant services
+        </h2>
+        <div class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <ServiceCard service={s} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {data.faqs.length > 0 && (
+    <section aria-labelledby="faq-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <h2 id="faq-heading" class="text-h2 text-charcoal">
+          Questions
+        </h2>
+        <FaqList faqs={data.faqs} />
+      </div>
+    </section>
+  )}
+
+  <CtaBand body="Describe what is not working in your business. We reply with next steps and, once we understand the scope, a fixed price." />
+</BaseLayout>

@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import LinkCard from '@/components/ui/LinkCard.astro';
+import BulletList from '@/components/ui/BulletList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { business, pageSeo } from '@/config/settings';
+import { serviceAreaLine } from '@/lib/business';
+import { getLocations, locationPath } from '@/lib/content';
+
+const locations = await getLocations();
+const { title, description } = pageSeo.locations;
+const { region, state, remoteDelivery, inPersonMeetings, communities } = business.serviceArea;
+const withPage = new Set(locations.map((l) => l.data.city.toLowerCase()));
+const otherCommunities = communities.filter((c) => !withPage.has(c.toLowerCase()));
+
+const howWeWork = [
+  inPersonMeetings === 'yes' &&
+    `In-person meetings are available across ${region}, for kickoffs, walkthroughs and handovers.`,
+  remoteDelivery &&
+    'Most of the work itself is done remotely, through each system’s own secure access, so location never limits the schedule.',
+  'Every project has a written scope and a fixed price agreed before work begins, wherever you are.',
+].filter((line): line is string => Boolean(line));
+---
+
+<BaseLayout {title} {description} pageType="CollectionPage">
+  <PageHeader
+    eyebrow="Service area"
+    title={`Working with businesses across ${region}.`}
+    lead={serviceAreaLine()}
+    breadcrumbs={[{ label: 'Service area', href: '/locations/' }]}
+  />
+
+  {locations.length > 0 && (
+    <section aria-labelledby="cities-heading" class="py-16 sm:py-20">
+      <div class="container-page">
+        <h2 id="cities-heading" class="text-h2 text-charcoal">
+          Cities we serve
+        </h2>
+        <div class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {locations.map((location) => (
+            <LinkCard
+              title={`${location.data.city}, ${location.data.state}`}
+              summary={location.data.summary}
+              href={locationPath(location.id)}
+              status={location.data.status}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section aria-label="How we work across the region" class="border-t border-stone-line py-16 sm:py-20">
+    <div class="container-page grid gap-14 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 class="text-h3 text-charcoal">How we work across the region</h2>
+        <BulletList items={howWeWork} marker="sage" class="mt-6 text-graphite" />
+      </div>
+      {otherCommunities.length > 0 && (
+        <div>
+          <h2 class="text-h3 text-charcoal">Also serving</h2>
+          <p class="mt-6 text-graphite">
+            We also work with businesses in {otherCommunities.join(', ')} and elsewhere in {region}, {state}.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <CtaBand
+    title="Not sure if you are in our area?"
+    body="If your business is in or near Greater Sacramento, we can almost certainly help, and much of the work can be done remotely. Tell us what is not working."
+  />
+</BaseLayout>

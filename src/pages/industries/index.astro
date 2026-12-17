@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import LinkCard from '@/components/ui/LinkCard.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { pageSeo } from '@/config/settings';
+import { getIndustries, industryPath } from '@/lib/content';
+
+const industries = await getIndustries();
+const { title, description } = pageSeo.industries;
+---
+
+<BaseLayout {title} {description} pageType="CollectionPage">
+  <PageHeader
+    eyebrow="Industries"
+    title="The same problems look different in every business."
+    lead="A contractor's job costing, a retailer's inventory and a firm's billable hours break down in their own ways. These pages describe what we see in each sector and which projects help."
+    breadcrumbs={[{ label: 'Industries', href: '/industries/' }]}
+  />
+
+  <section aria-label="Industries" class="py-16 sm:py-20">
+    <div class="container-page">
+      {industries.length > 0 ? (
+        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {industries.map((industry) => (
+            <LinkCard
+              title={industry.data.navLabel}
+              summary={industry.data.summary}
+              href={industryPath(industry.id)}
+              status={industry.data.status}
+              headingLevel="h2"
+            />
+          ))}
+        </div>
+      ) : (
+        <p class="max-w-2xl text-lead text-graphite">
+          Industry guides are on the way. In the meantime, our services cover the spreadsheets, books and
+          reports most small businesses rely on, whatever the sector.
+        </p>
+      )}
+    </div>
+  </section>
+
+  <CtaBand
+    title="Your industry not listed?"
+    body="The underlying problems are usually the same: numbers that do not agree, reports that take too long and forecasts nobody trusts. Tell us what is happening."
+  />
+</BaseLayout>

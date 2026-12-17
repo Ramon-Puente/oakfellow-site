@@ -31,6 +31,8 @@ const businessSchema = z.object({
     state: z.string().length(2),
     remoteDelivery: z.boolean(),
     inPersonMeetings: z.enum(['yes', 'no', 'unconfirmed']),
+    /** Communities served that do not have their own page yet. */
+    communities: z.array(z.string().trim().min(2)).default([]),
   }),
   googleBusinessProfileEligible: z.boolean(),
   social: z.object({
@@ -61,6 +63,8 @@ const seoSchema = z.object({
   pages: z.object({
     home: pageSeoSchema,
     services: pageSeoSchema,
+    industries: pageSeoSchema,
+    locations: pageSeoSchema,
     about: pageSeoSchema,
     team: pageSeoSchema,
     process: pageSeoSchema,

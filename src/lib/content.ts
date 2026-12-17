@@ -48,6 +48,46 @@ export async function resolveServices(refs: { id: string }[]) {
 }
 
 export const servicePath = (id: string) => `/services/${id}/`;
+export const industryPath = (id: string) => `/industries/${id}/`;
+export const locationPath = (id: string) => `/locations/${id}/`;
+export const localServicePath = (location: string, service: string) => `/locations/${location}/${service}/`;
+
+export async function getIndustries() {
+  return (await getVisible('industries')).sort(byOrder);
+}
+
+/** Primary markets first, then by order. */
+export async function getLocations() {
+  const tier = { primary: 0, secondary: 1 };
+  return (await getVisible('locations')).sort(
+    (a, b) => tier[a.data.tier] - tier[b.data.tier] || byOrder(a, b),
+  );
+}
+
+export async function resolveLocations(refs: { id: string }[]) {
+  const visible = new Map((await getLocations()).map((l) => [l.id, l]));
+  return refs.map((r) => visible.get(r.id)).filter((l): l is CollectionEntry<'locations'> => Boolean(l));
+}
+
+/** Industries that list this service, for cross-links from service pages. */
+export async function industriesForService(serviceId: string) {
+  return (await getIndustries()).filter((i) => i.data.services.some((s) => s.id === serviceId));
+}
+
+/**
+ * City + service pages whose location and service are both visible in this
+ * build, so a page never outlives the pages it links to.
+ */
+export async function getLocalServices() {
+  const [entries, locations, services] = await Promise.all([
+    getVisible('localServices'),
+    getLocations(),
+    getServices(),
+  ]);
+  const locationIds = new Set(locations.map((l) => l.id));
+  const serviceIds = new Set(services.map((s) => s.id));
+  return entries.filter((e) => locationIds.has(e.data.location.id) && serviceIds.has(e.data.service.id));
+}
 
 /** Team members that may appear publicly, in display order. */
 export async function getTeam() {

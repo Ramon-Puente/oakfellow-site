@@ -36,6 +36,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...facts.map((fact) => `- ${fact}`),
     '',
     ...section('Services'),
+    ...section('Industries'),
+    ...section('Service area'),
     ...section('Company'),
   ].join('\n');
 

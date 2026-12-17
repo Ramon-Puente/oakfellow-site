@@ -1,0 +1,28 @@
+---
+import { formatDate, isoDate } from '@/lib/format';
+
+interface Props {
+  sources: { title: string; publisher: string; url: string; accessed: Date }[];
+  class?: string;
+}
+
+const { sources, class: className } = Astro.props;
+---
+
+<ol class:list={['space-y-4', className]}>
+  {sources.map((source) => (
+    <li class="border-t border-stone-line pt-4">
+      <a
+        href={source.url}
+        rel="noopener"
+        class="font-serif text-lg text-charcoal underline-offset-4 hover:text-forest hover:underline"
+      >
+        {source.title}
+      </a>
+      <p class="mt-1 text-sm text-graphite">
+        {source.publisher} · accessed{' '}
+        <time datetime={isoDate(source.accessed)}>{formatDate(source.accessed)}</time>
+      </p>
+    </li>
+  ))}
+</ol>

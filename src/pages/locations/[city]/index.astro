@@ -1,0 +1,196 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import ServiceCard from '@/components/ui/ServiceCard.astro';
+import LinkCard from '@/components/ui/LinkCard.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import DraftBanner from '@/components/ui/DraftBanner.astro';
+import Button from '@/components/ui/Button.astro';
+import TitledList from '@/components/ui/TitledList.astro';
+import SourceList from '@/components/ui/SourceList.astro';
+import { corePages } from '@/config/pages';
+import { env } from '@/config/site';
+import {
+  getLocalServices,
+  getLocations,
+  localServicePath,
+  locationPath,
+  resolveLocations,
+  resolveServices,
+} from '@/lib/content';
+import { canonicalUrl, localAreaJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const locations = await getLocations();
+  return locations.map((location) => ({ params: { city: location.id }, props: { location } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  location: CollectionEntry<'locations'>;
+}
+
+const { location } = Astro.props;
+const { data } = location;
+const { Content } = await render(location);
+const services = await resolveServices(data.services);
+const nearby = await resolveLocations(data.nearby);
+const localServices = (await getLocalServices()).filter((e) => e.data.location.id === location.id);
+const place = `${data.city}, ${data.state}`;
+const url = canonicalUrl(Astro.url.pathname, Astro.site);
+const quote = corePages.quote;
+const showQuote = quote.ready || !env.isProduction;
+---
+
+<BaseLayout
+  title={data.seo.title ?? `Finance and Data Help in ${place}`}
+  description={data.seo.description}
+  noindex={data.seo.noindex}
+  dateModified={data.updatedAt}
+  faqs={data.faqs}
+  mainEntityId={`${url}#service`}
+  jsonLd={[
+    localAreaJsonLd({ url, city: data.city, state: data.state, description: data.summary }, Astro.site),
+  ]}
+>
+  <DraftBanner status={data.status} />
+  <PageHeader
+    eyebrow={`Service area · ${place}`}
+    title={`Spreadsheet, bookkeeping and reporting help for ${data.city} businesses.`}
+    lead={data.summary}
+    breadcrumbs={[
+      { label: 'Service area', href: '/locations/' },
+      { label: data.city, href: locationPath(location.id) },
+    ]}
+  >
+    {showQuote && (
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Button href={quote.path} planned={!quote.ready} size="lg" data-track="quote_cta_click">
+          {quote.label}
+        </Button>
+      </div>
+    )}
+  </PageHeader>
+
+  <section aria-label={`Working with ${data.city} businesses`} class="py-16 sm:py-20">
+    <div class="container-page grid gap-14 lg:grid-cols-[1fr_20rem] lg:gap-20">
+      <div class="prose-oak">
+        <Content />
+      </div>
+      {data.serviceDelivery && (
+        <aside aria-labelledby="delivery-heading" class="self-start border border-stone-line bg-white p-7">
+          <h2 id="delivery-heading" class="eyebrow font-sans text-brass-ink">
+            How we work in {data.city}
+          </h2>
+          <p class="mt-4 text-charcoal">{data.serviceDelivery}</p>
+        </aside>
+      )}
+    </div>
+  </section>
+
+  {data.localIndustries.length > 0 && (
+    <section aria-labelledby="industries-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">The local business community</p>
+        <h2 id="industries-heading" class="mt-3 max-w-3xl text-h2 text-charcoal">
+          {`Industries that shape ${data.city}’s economy`}
+        </h2>
+        <TitledList items={data.localIndustries} columns={3} class="mt-12" />
+      </div>
+    </section>
+  )}
+
+  {data.businessProblems.length > 0 && (
+    <section aria-labelledby="problems-heading" class="bg-stone py-16 sm:py-20">
+      <div class="container-page">
+        <p class="eyebrow text-sage-ink">Common problems</p>
+        <h2 id="problems-heading" class="mt-3 max-w-3xl text-h2 text-charcoal">
+          Where we can help
+        </h2>
+        <TitledList items={data.businessProblems} class="mt-12" />
+      </div>
+    </section>
+  )}
+
+  {services.length > 0 && (
+    <section aria-labelledby="services-heading" class="py-16 sm:py-20">
+      <div class="container-page">
+        <h2 id="services-heading" class="text-h2 text-charcoal">
+          {`Services for ${data.city} businesses`}
+        </h2>
+        <div class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <ServiceCard service={s} />
+          ))}
+        </div>
+        {localServices.length > 0 && (
+          <ul class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+            {localServices.map((page) => (
+              <li>
+                <a
+                  href={localServicePath(location.id, page.data.service.id)}
+                  class="text-forest underline underline-offset-4 hover:text-charcoal"
+                >
+                  {page.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )}
+
+  {data.faqs.length > 0 && (
+    <section aria-labelledby="faq-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <h2 id="faq-heading" class="text-h2 text-charcoal">
+          Questions
+        </h2>
+        <FaqList faqs={data.faqs} />
+      </div>
+    </section>
+  )}
+
+  {data.sources.length > 0 && (
+    <section aria-labelledby="sources-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <div>
+          <h2 id="sources-heading" class="text-h3 text-charcoal">
+            Local resources and sources
+          </h2>
+          <p class="mt-3 text-sm text-graphite">
+            Official pages this page draws on, useful for any {data.city} business owner.
+          </p>
+        </div>
+        <SourceList sources={data.sources} />
+      </div>
+    </section>
+  )}
+
+  {nearby.length > 0 && (
+    <section aria-labelledby="nearby-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page">
+        <h2 id="nearby-heading" class="text-h2 text-charcoal">
+          Nearby
+        </h2>
+        <div class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {nearby.map((n) => (
+            <LinkCard
+              title={`${n.data.city}, ${n.data.state}`}
+              summary={n.data.summary}
+              href={locationPath(n.id)}
+              status={n.data.status}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand
+    body={`Tell us what is not working in your ${data.city} business. We reply with next steps and, once we understand the scope, a fixed price.`}
+  />
+</BaseLayout>

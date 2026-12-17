@@ -681,6 +681,11 @@ content:
                 type: select
                 label: In-person meetings
                 options: { values: ['yes', 'no', unconfirmed] }
+              - name: communities
+                type: string
+                list: true
+                label: Other communities served
+                description: 'Listed on the service area page as plain text. Give a city its own page under Service area only once it has been researched.'
           - name: googleBusinessProfileEligible
             type: boolean
             label: Google Business Profile eligible
@@ -722,6 +727,8 @@ content:
             fields:
               - { name: home, label: Home, component: pageSeo }
               - { name: services, label: Services overview, component: pageSeo }
+              - { name: industries, label: Industries overview, component: pageSeo }
+              - { name: locations, label: Service area overview, component: pageSeo }
               - { name: about, label: About, component: pageSeo }
               - { name: team, label: Team, component: pageSeo }
               - { name: process, label: Our process, component: pageSeo }

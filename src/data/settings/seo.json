@@ -10,6 +10,16 @@
       "description": "Fixed-scope Excel repair, QuickBooks cleanup, reporting automation, data reconciliation, dashboards and cash flow forecasting for small and midsize businesses.",
       "primaryKeyword": "small business finance and data services"
     },
+    "industries": {
+      "title": "Industries: Finance and Data Help by Sector",
+      "description": "How Oakfellow helps contractors, home service companies, professional firms, online sellers, manufacturers and distributors fix their books and reports.",
+      "primaryKeyword": "small business finance help by industry"
+    },
+    "locations": {
+      "title": "Service Area: Greater Sacramento",
+      "description": "Oakfellow works with small businesses across Greater Sacramento, including Sacramento, Roseville, Rocklin and Folsom, in person or remotely.",
+      "primaryKeyword": "greater sacramento service area"
+    },
     "about": {
       "title": "About Oakfellow",
       "description": "Oakfellow is a finance, data and operations firm helping small and mid-sized businesses fix the spreadsheets, books, reports and forecasts they depend on.",

@@ -1,14 +1,32 @@
 # Handoff
 
-Last updated: 15 December 2026, end of the Phase 4 session. Read this first in a new agent session.
+Last updated: 16 December 2026, end of the Phase 5 session. Read this first in a new agent session.
 
 ## Project in one paragraph
 
 Oakfellow's marketing site: Astro 7 static site, Tailwind v4, Cloudflare Pages, Pages CMS. Built phase by
 phase from the brief at `.tmp/brief.md` (local only, git-ignored), stopping after each phase for the
-owner's review. Phases 1–3 are done and approved. Phase 4 (lead system) is done and awaiting review. Next phase per
-the brief: **Phase 5, local and industry expansion**. Then 6 (resources, articles, tools), 7 (QA),
-8 (deployment readiness).
+owner's review. Phases 1–4 are done and approved (the owner confirmed the lead system works). **Phase 5
+(local and industry expansion) is done and awaiting review; not committed yet.** Next: Phase 6
+(resources, articles, tools), then 7 (QA) and 8 (deployment readiness). The owner wants the site
+finished and indexed; they are creating Resend, MailerLite, Turnstile and GA4 accounts and will paste
+keys into the blank entries already in `.env`.
+
+## Phase 5 summary
+
+- Templates: `/industries/`, `/industries/[slug]/`, `/locations/`, `/locations/[city]/`,
+  `/locations/[city]/[service]/` (city + service pages: template only, no entries). New components
+  `LinkCard`, `SourceList`. City pages emit a `Service` node with `areaServed: City` (no address).
+- Content (all `status: review`, like the services): five industries; four primary cities (Sacramento,
+  Roseville, Rocklin, Folsom), each with 9–10 official sources. Secondary cities are plain text on
+  `/locations/` from `business.json` → `serviceArea.communities` (editable in Pages CMS).
+- Research notes with exact quotes and per-city "avoid" lists: `.tmp/research/*.md` (local only).
+- Verified: with everything temporarily set to `published`, the audit passes (completeness, unique
+  keywords, city similarity ≤ 2% vs the 45% limit) and the production build lists 24 sitemap URLs.
+- Wiring: navigation and footer links are live (`ready: true`), sitemap/llms.txt/IndexNow include
+  published industries, cities and city + service pages; service pages link to industries that list them.
+- Publishing at launch: switch services, industries and cities to `published` together (industries and
+  cities link to services).
 
 ## Immediate goal (owner's request)
 
@@ -33,7 +51,14 @@ the brief: **Phase 5, local and industry expansion**. Then 6 (resources, article
   `allowNewSelectOptions: true` because the database's dropdowns started empty.
 - Done: D1 `oakfellow-leads` created (ID `4c4815c5-9f57-4fd7-96f7-d13156eb964d`), migrations applied
   remotely. Retry Worker `oakfellow-lead-retry` deployed with Notion secrets.
-- Next: step 5 (Pages project via Connect to Git, done by the owner in the dashboard), then step 7.
+- Done: Pages project `oakfellow-site` (Git-connected), live at https://oakfellow-site.pages.dev
+  (noindex). Variables set; D1 binding `LEADS_DB` added via the API. Smoke test `OAK-RZ5T7K` reached
+  Notion with all mapped properties; the owner archives it.
+- Cloudflare's Pages build bundles Functions with Wrangler 3.114, which cannot parse JSON import
+  attributes. Lead data is therefore generated as `.ts` modules (`scripts/generate-lead-data.mjs`).
+  Keep `with { type: 'json' }` out of anything `functions/` imports.
+- Notion select options cannot contain commas, so budgets read "$1 000–$2 500".
+- Next: owner's remaining setup (Resend, Turnstile, MailerLite, analytics, legal review).
 
 ### What the agent does, in order
 

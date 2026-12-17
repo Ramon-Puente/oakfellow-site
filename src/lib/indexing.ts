@@ -4,14 +4,14 @@ import { legalDocuments, type LegalKey } from '@/config/legal';
 import { NOINDEX_PATHS } from '@/config/indexing.mjs';
 import { pageSeo } from '@/config/settings';
 import { formatRange } from '@/lib/format';
-import { servicePath } from '@/lib/content';
+import { industryPath, localServicePath, locationPath, servicePath } from '@/lib/content';
 import { publicPricing } from '@/lib/pricing';
 
 export interface IndexablePage {
   path: string;
   title: string;
   description: string;
-  group: 'Company' | 'Services';
+  group: 'Company' | 'Services' | 'Industries' | 'Service area';
   lastmod?: Date;
 }
 
@@ -54,6 +54,50 @@ export async function getIndexablePages(): Promise<IndexablePage[]> {
       description: `${service.data.summary}${price}`,
       group: 'Services',
       lastmod: service.data.updatedAt,
+    });
+  }
+
+  const indexable = ({ data }: { data: { status: string; seo: { noindex: boolean } } }) =>
+    data.status === 'published' && !data.seo.noindex;
+
+  const industries = await getCollection('industries', indexable);
+  industries.sort((a, b) => a.data.order - b.data.order);
+  for (const industry of industries) {
+    pages.push({
+      path: industryPath(industry.id),
+      title: industry.data.navLabel,
+      description: industry.data.summary,
+      group: 'Industries',
+      lastmod: industry.data.updatedAt,
+    });
+  }
+
+  const locations = await getCollection('locations', indexable);
+  locations.sort((a, b) => a.data.order - b.data.order);
+  const publishedLocations = new Set(locations.map((l) => l.id));
+  for (const location of locations) {
+    pages.push({
+      path: locationPath(location.id),
+      title: `${location.data.city}, ${location.data.state}`,
+      description: location.data.summary,
+      group: 'Service area',
+      lastmod: location.data.updatedAt,
+    });
+  }
+
+  const publishedServices = new Set(services.map((s) => s.id));
+  const localServices = await getCollection(
+    'localServices',
+    (e) =>
+      indexable(e) && publishedLocations.has(e.data.location.id) && publishedServices.has(e.data.service.id),
+  );
+  for (const page of localServices) {
+    pages.push({
+      path: localServicePath(page.data.location.id, page.data.service.id),
+      title: page.data.title,
+      description: page.data.summary,
+      group: 'Service area',
+      lastmod: page.data.updatedAt,
     });
   }
 

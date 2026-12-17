@@ -18,7 +18,7 @@ import { serviceCategories } from '@/config/navigation';
 import { corePages } from '@/config/pages';
 import { env } from '@/config/site';
 import { confidentiality } from '@/data/process';
-import { getServices, resolveServices, servicePath } from '@/lib/content';
+import { getServices, industriesForService, industryPath, resolveServices, servicePath } from '@/lib/content';
 import { canonicalUrl, serviceJsonLd } from '@/lib/seo';
 import { publicPricing } from '@/lib/pricing';
 
@@ -35,6 +35,7 @@ const { service } = Astro.props;
 const { data } = service;
 const { Content } = await render(service);
 const related = await resolveServices(data.related);
+const industries = await industriesForService(service.id);
 const pageTitle = data.seo.title ?? data.title;
 const url = canonicalUrl(Astro.url.pathname, Astro.site);
 
@@ -221,6 +222,28 @@ const pricing = publicPricing(service);
           Questions
         </h2>
         <FaqList faqs={data.faqs} />
+      </div>
+    </section>
+  )}
+
+  {industries.length > 0 && (
+    <section aria-labelledby="industries-heading" class="border-t border-stone-line py-12 sm:py-14">
+      <div class="container-page grid gap-6 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <h2 id="industries-heading" class="text-h3 text-charcoal">
+          By industry
+        </h2>
+        <ul class="flex flex-wrap gap-x-8 gap-y-3">
+          {industries.map((industry) => (
+            <li>
+              <a
+                href={industryPath(industry.id)}
+                class="text-forest underline underline-offset-4 hover:text-charcoal"
+              >
+                {industry.data.navLabel}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )}

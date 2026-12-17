@@ -1,0 +1,35 @@
+---
+import Label from './Label.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  href: string;
+  /** Shown as a label when the entry is not published. */
+  status?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { title, summary, href, status, headingLevel: Heading = 'h3' } = Astro.props;
+const draft = status && status !== 'published';
+---
+
+<article class="group relative flex flex-col border-t border-charcoal pt-6">
+  {draft && (
+    <Label tone="draft" class="absolute top-6 right-0">
+      {status}
+    </Label>
+  )}
+  <Heading class="pr-16 text-h3 text-charcoal">
+    <a {href} class="after:absolute after:inset-0 group-hover:text-forest">
+      {title}
+    </a>
+  </Heading>
+  <p class="mt-3 flex-1 text-graphite">{summary}</p>
+  <span
+    aria-hidden="true"
+    class="mt-6 text-forest transition-transform duration-200 ease-out-soft group-hover:translate-x-1"
+  >
+    →
+  </span>
+</article>

@@ -12,7 +12,21 @@
     "region": "Greater Sacramento",
     "state": "CA",
     "remoteDelivery": true,
-    "inPersonMeetings": "yes"
+    "inPersonMeetings": "yes",
+    "communities": [
+      "Lincoln",
+      "Granite Bay",
+      "Citrus Heights",
+      "Rancho Cordova",
+      "Auburn",
+      "Loomis",
+      "Elk Grove",
+      "Fair Oaks",
+      "Orangevale",
+      "Carmichael",
+      "El Dorado Hills",
+      "West Sacramento"
+    ]
   },
   "googleBusinessProfileEligible": false,
   "social": {

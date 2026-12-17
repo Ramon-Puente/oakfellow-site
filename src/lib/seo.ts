@@ -179,6 +179,26 @@ export function serviceJsonLd(
   };
 }
 
+/** The firm's services as offered in one city; no address or local office is implied. */
+export function localAreaJsonLd(
+  { url, city, state, description }: { url: string; city: string; state: string; description: string },
+  origin: Origin,
+) {
+  return {
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    url,
+    name: `Finance, data and operations services in ${city}, ${state}`,
+    description,
+    provider: { '@id': organizationId(origin) },
+    areaServed: {
+      '@type': 'City',
+      name: city,
+      containedInPlace: { '@type': 'State', name: state },
+    },
+  };
+}
+
 /** Must be built from the same array the page renders, so markup always matches visible text. */
 export function faqJsonLd(faqs: Faq[], url: string) {
   return {

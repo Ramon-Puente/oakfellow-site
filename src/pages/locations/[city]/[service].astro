@@ -1,0 +1,122 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import FaqList from '@/components/ui/FaqList.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import DraftBanner from '@/components/ui/DraftBanner.astro';
+import SourceList from '@/components/ui/SourceList.astro';
+import { serviceCategories } from '@/config/navigation';
+import { getLocalServices, localServicePath, locationPath, servicePath } from '@/lib/content';
+import { canonicalUrl, serviceJsonLd } from '@/lib/seo';
+
+export const getStaticPaths = (async () => {
+  const pages = await getLocalServices();
+  return Promise.all(
+    pages.map(async (page) => {
+      const location = (await getEntry(page.data.location))!;
+      const service = (await getEntry(page.data.service))!;
+      return { params: { city: location.id, service: service.id }, props: { page, location, service } };
+    }),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: CollectionEntry<'localServices'>;
+  location: CollectionEntry<'locations'>;
+  service: CollectionEntry<'services'>;
+}
+
+const { page, location, service } = Astro.props;
+const { data } = page;
+const { Content } = await render(page);
+const url = canonicalUrl(Astro.url.pathname, Astro.site);
+const place = `${location.data.city}, ${location.data.state}`;
+---
+
+<BaseLayout
+  title={data.seo.title ?? data.title}
+  description={data.seo.description}
+  noindex={data.seo.noindex}
+  dateModified={data.updatedAt}
+  faqs={data.faqs}
+  mainEntityId={`${url}#service`}
+  jsonLd={[
+    serviceJsonLd(
+      {
+        url,
+        name: data.title,
+        serviceType: service.data.navLabel,
+        description: data.summary,
+        category: serviceCategories[service.data.category].label,
+      },
+      Astro.site,
+    ),
+  ]}
+>
+  <DraftBanner status={data.status} />
+  <PageHeader
+    eyebrow={`${service.data.navLabel} · ${place}`}
+    title={data.title}
+    lead={data.summary}
+    breadcrumbs={[
+      { label: 'Service area', href: '/locations/' },
+      { label: location.data.city, href: locationPath(location.id) },
+      { label: service.data.navLabel, href: localServicePath(location.id, service.id) },
+    ]}
+  />
+
+  <section aria-label={data.title} class="py-16 sm:py-20">
+    <div class="container-page grid gap-14 lg:grid-cols-[1fr_18rem] lg:gap-20">
+      <div class="prose-oak">
+        <Content />
+      </div>
+      <aside class="self-start border border-stone-line bg-white p-7">
+        <p class="eyebrow font-sans text-brass-ink">More detail</p>
+        <ul class="mt-4 space-y-3">
+          <li>
+            <a
+              href={servicePath(service.id)}
+              class="text-forest underline underline-offset-4 hover:text-charcoal"
+            >
+              {`How ${service.data.navLabel.toLowerCase()} works`}
+            </a>
+          </li>
+          <li>
+            <a
+              href={locationPath(location.id)}
+              class="text-forest underline underline-offset-4 hover:text-charcoal"
+            >
+              {`Working with ${location.data.city} businesses`}
+            </a>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  {data.faqs.length > 0 && (
+    <section aria-labelledby="faq-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <h2 id="faq-heading" class="text-h2 text-charcoal">
+          Questions
+        </h2>
+        <FaqList faqs={data.faqs} />
+      </div>
+    </section>
+  )}
+
+  {data.sources.length > 0 && (
+    <section aria-labelledby="sources-heading" class="border-t border-stone-line py-16 sm:py-20">
+      <div class="container-page grid gap-10 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <h2 id="sources-heading" class="text-h3 text-charcoal">
+          Sources
+        </h2>
+        <SourceList sources={data.sources} />
+      </div>
+    </section>
+  )}
+
+  <CtaBand service={service.id} />
+</BaseLayout>

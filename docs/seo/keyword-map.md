@@ -4,7 +4,7 @@ Which page owns which search intent, so pages do not compete with each other. Th
 
 **Every keyword here is a hypothesis.** No keyword tool data (volumes, difficulty, traffic) was available, and none is invented. The themes come from the brief's example keywords, the language customers use on competitor pages, and the services themselves. Replace hypotheses with evidence once Search Console has a few months of impressions: Performance → Queries shows the searches that actually lead to each page.
 
-Last reviewed: 2026-12-15.
+Last reviewed: 2026-12-16.
 
 ## Rules
 
@@ -14,23 +14,49 @@ Last reviewed: 2026-12-15.
 
 ## Live and ready pages
 
-| URL                                      | Primary keyword theme                                 | Intent        | Stage      | Priority |
-| ---------------------------------------- | ----------------------------------------------------- | ------------- | ---------- | -------- |
-| `/`                                      | small business finance and data consultant sacramento | Commercial    | Awareness  | High     |
-| `/services/`                             | small business finance and data services              | Commercial    | Awareness  | Medium   |
-| `/services/excel-spreadsheet-solutions/` | excel spreadsheet repair service                      | Transactional | Decision   | High     |
-| `/services/quickbooks-cleanup/`          | quickbooks cleanup service                            | Transactional | Decision   | High     |
-| `/services/reporting-automation/`        | reporting automation consultant                       | Transactional | Decision   | High     |
-| `/services/data-reconciliation/`         | financial data reconciliation services                | Transactional | Decision   | Medium   |
-| `/services/dashboard-development/`       | power bi dashboard development                        | Transactional | Decision   | High     |
-| `/services/cash-flow-forecasting/`       | cash flow forecasting services                        | Transactional | Decision   | High     |
-| `/pricing/`                              | fixed-fee finance and data consulting                 | Commercial    | Evaluation | Medium   |
-| `/our-process/`                          | fixed-price consulting project process                | Commercial    | Evaluation | Low      |
-| `/about/`                                | about oakfellow                                       | Navigational  | Evaluation | Low      |
-| `/team/`                                 | oakfellow team                                        | Navigational  | Evaluation | Low      |
-| `/contact/`                              | request a quote                                       | Transactional | Decision   | —        |
+| URL                                       | Primary keyword theme                                 | Intent        | Stage      | Priority |
+| ----------------------------------------- | ----------------------------------------------------- | ------------- | ---------- | -------- |
+| `/`                                       | small business finance and data consultant sacramento | Commercial    | Awareness  | High     |
+| `/services/`                              | small business finance and data services              | Commercial    | Awareness  | Medium   |
+| `/services/excel-spreadsheet-solutions/`  | excel spreadsheet repair service                      | Transactional | Decision   | High     |
+| `/services/quickbooks-cleanup/`           | quickbooks cleanup service                            | Transactional | Decision   | High     |
+| `/services/reporting-automation/`         | reporting automation consultant                       | Transactional | Decision   | High     |
+| `/services/data-reconciliation/`          | financial data reconciliation services                | Transactional | Decision   | Medium   |
+| `/services/dashboard-development/`        | power bi dashboard development                        | Transactional | Decision   | High     |
+| `/services/cash-flow-forecasting/`        | cash flow forecasting services                        | Transactional | Decision   | High     |
+| `/pricing/`                               | fixed-fee finance and data consulting                 | Commercial    | Evaluation | Medium   |
+| `/our-process/`                           | fixed-price consulting project process                | Commercial    | Evaluation | Low      |
+| `/about/`                                 | about oakfellow                                       | Navigational  | Evaluation | Low      |
+| `/team/`                                  | oakfellow team                                        | Navigational  | Evaluation | Low      |
+| `/contact/`                               | request a quote                                       | Transactional | Decision   | —        |
+| `/industries/`                            | small business finance help by industry               | Commercial    | Awareness  | Medium   |
+| `/industries/construction/`               | job costing and reporting for contractors             | Commercial    | Evaluation | High     |
+| `/industries/home-services/`              | home service business bookkeeping and reporting       | Commercial    | Evaluation | Medium   |
+| `/industries/professional-services/`      | professional services firm financial reporting        | Commercial    | Evaluation | Medium   |
+| `/industries/ecommerce/`                  | ecommerce payout reconciliation                       | Commercial    | Evaluation | Medium   |
+| `/industries/manufacturing-distribution/` | inventory and margin reporting for manufacturers      | Commercial    | Evaluation | Medium   |
+| `/locations/`                             | greater sacramento service area                       | Navigational  | Awareness  | Low      |
+| `/locations/sacramento/`                  | excel and quickbooks help sacramento                  | Transactional | Decision   | High     |
+| `/locations/roseville/`                   | quickbooks and excel help roseville                   | Transactional | Decision   | High     |
+| `/locations/rocklin/`                     | business reporting and excel help rocklin             | Transactional | Decision   | Medium   |
+| `/locations/folsom/`                      | excel and quickbooks help folsom                      | Transactional | Decision   | Medium   |
 
-Service pages are in `review` status and will enter the sitemap when published.
+Service, industry and city pages are in `review` status and will enter the sitemap when published.
+
+### Local pages (Phase 5)
+
+Each city page leads with a different service mix, based on what its official sources say about the local economy, so the four do not compete with each other or with the service pages:
+
+- **Sacramento:** Excel and reporting first (professional firms around government), plus cash flow forecasting for businesses with long institutional payment cycles. Local hook: no general business license, but an annual Business Operations Tax on gross receipts.
+- **Roseville:** QuickBooks cleanup and reconciliation first (health care, retail and automotive, food service). Local hook: license fee banded by gross receipts, with first-year estimates trued up.
+- **Rocklin:** reporting, dashboards and spreadsheets first (Stage 2 firms of 10–99 employees, professional and technical services). Local hook: license tax on prior-year gross receipts, due each July.
+- **Folsom:** reconciliation of point-of-sale and processor data (Historic District retail and dining), practice reporting and forecasting for technology firms.
+
+Every city page cites official sources (city sites, municipal codes, the Greater Sacramento Economic Council, BLS) with access dates. Research notes with exact quotes and an "avoid" list per city were kept locally in `.tmp/research/` (not committed); re-check facts such as fee rules before each annual review.
+
+**Secondary markets** (Lincoln, Granite Bay, Citrus Heights, Rancho Cordova, Auburn, Loomis, Elk Grove, Fair Oaks, Orangevale, Carmichael, El Dorado Hills, West Sacramento) are named on `/locations/` from Settings → Business details, without pages of their own. Give a city its own page only after the same level of research.
+
+**City + service pages** (`/locations/<city>/<service>/`): the template exists, but none are written. Add one only when Search Console shows distinct local demand (for example impressions for "quickbooks cleanup roseville" landing on the general service page) and record that in `demandEvidence`.
 
 ## Page detail
 
@@ -98,9 +124,8 @@ Service pages are in `review` status and will enter the sitemap when published.
 
 | URL pattern                    | Theme                                                         | Phase | Notes                                                                 |
 | ------------------------------ | ------------------------------------------------------------- | ----- | --------------------------------------------------------------------- |
-| `/industries/<industry>/`      | bookkeeping and reporting for contractors, home services, …   | 5     | Industry-specific problems and workflows, not a list of services      |
-| `/locations/<city>/`           | Excel and QuickBooks help in Roseville, Rocklin, Folsom, …    | 5     | Only with verified local detail and at least two sources              |
-| `/locations/<city>/<service>/` | QuickBooks cleanup Sacramento, catch-up bookkeeping Roseville | 5     | Only with evidence of demand; the audit requires `demandEvidence`     |
+| `/locations/<city>/`           | secondary markets (see above)                                 | later | Only with verified local detail and at least two sources              |
+| `/locations/<city>/<service>/` | QuickBooks cleanup Sacramento, catch-up bookkeeping Roseville | later | Only with evidence of demand; the audit requires `demandEvidence`     |
 | `/resources/<article>/`        | how to reconcile two spreadsheets; what is a 13-week forecast | 6     | Informational; each links to one service                              |
 | `/tools/<calculator>/`         | cash flow runway calculator; cleanup cost estimator           | 6     | Original tools; inputs never sent to analytics or marketing platforms |
 
