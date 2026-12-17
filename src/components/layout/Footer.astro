@@ -5,10 +5,13 @@ import { footerNav } from '@/config/navigation';
 import { business } from '@/config/settings';
 import { getServices, servicePath } from '@/lib/content';
 import { serviceAreaLine as areaLine } from '@/lib/business';
+import { env } from '@/config/site';
+import { integrations } from '@/config/integrations';
 
 const services = await getServices();
 const year = new Date().getFullYear();
 const serviceAreaLine = areaLine();
+const analyticsEnabled = env.isProduction && Boolean(integrations.analytics.ga4MeasurementId);
 
 const columns = [
   { title: 'Company', links: footerNav.company },
@@ -78,6 +81,17 @@ const columns = [
             <NavItem link={link} class="hover:text-ivory hover:underline hover:underline-offset-4" />
           </li>
         ))}
+        {analyticsEnabled && (
+          <li>
+            <button
+              type="button"
+              data-consent-open
+              class="hover:text-ivory hover:underline hover:underline-offset-4"
+            >
+              Cookie settings
+            </button>
+          </li>
+        )}
       </ul>
     </div>
   </div>

@@ -27,10 +27,72 @@ function captureAttribution(): void {
   }
 }
 
-/** GA4, only when configured, and never when the visitor signals an opt-out. */
-function loadGa4(id: string): void {
+const CONSENT_KEY = 'oakfellow:analytics-consent';
+type Consent = 'granted' | 'denied';
+
+function readConsent(): Consent | null {
+  try {
+    const value = localStorage.getItem(CONSENT_KEY);
+    return value === 'granted' || value === 'denied' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveConsent(value: Consent): void {
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+  } catch {
+    // Storage disabled: the banner shows again on the next page.
+  }
+}
+
+/** Stops GA4 on this page and removes its cookies after a visitor withdraws consent. */
+function stopGa4(id: string): void {
+  (window as unknown as Record<string, boolean>)[`ga-disable-${id}`] = true;
+  const domain = location.hostname.replace(/^www\./, '');
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0]?.trim() ?? '';
+    if (!name.startsWith('_ga')) continue;
+    document.cookie = `${name}=; Max-Age=0; path=/`;
+    document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+  }
+}
+
+/**
+ * GA4 loads only after the visitor accepts in the consent banner. Visitors who
+ * send Global Privacy Control or Do Not Track are never asked and never tracked.
+ */
+function setupAnalytics(id: string): void {
   const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
   if (nav.globalPrivacyControl || nav.doNotTrack === '1') return;
+  const banner = document.getElementById('consent-banner');
+  const choice = readConsent();
+  if (choice === 'granted') loadGa4(id);
+  else if (!choice && banner) banner.hidden = false;
+
+  banner?.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-consent]') : null;
+    if (!button) return;
+    const value = button.getAttribute('data-consent') as Consent;
+    saveConsent(value);
+    banner.hidden = true;
+    if (value === 'granted') {
+      delete (window as unknown as Record<string, boolean>)[`ga-disable-${id}`];
+      loadGa4(id);
+    } else stopGa4(id);
+  });
+  for (const opener of document.querySelectorAll('[data-consent-open]')) {
+    opener.addEventListener('click', () => {
+      if (!banner) return;
+      banner.hidden = false;
+      banner.querySelector<HTMLElement>('[data-consent]')?.focus();
+    });
+  }
+}
+
+function loadGa4(id: string): void {
+  if (window.gtag) return;
   window.dataLayer = window.dataLayer ?? [];
   window.gtag = function gtag() {
     // gtag.js only accepts the Arguments object itself, not an array.
@@ -72,6 +134,6 @@ function trackViews(): void {
 
 captureAttribution();
 const ga4 = document.documentElement.dataset.ga4;
-if (ga4) loadGa4(ga4);
+if (ga4) setupAnalytics(ga4);
 trackClicks();
 trackViews();

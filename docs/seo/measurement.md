@@ -17,7 +17,12 @@ leading indicator. Inquiries and won work are what count.
 ## Privacy rules
 
 - Analytics load **only on production builds** and only when an ID is configured.
-- Visitors with **Global Privacy Control** or **Do Not Track** turned on are not tracked by GA4.
+- GA4 is **opt-in**: a cookie banner (`src/components/layout/ConsentBanner.astro`) asks first, and GA4
+  loads only after "Accept". The choice is stored in `localStorage` (`oakfellow:analytics-consent`); the
+  footer's "Cookie settings" link reopens the banner, and declining removes the `_ga` cookies. Expect
+  GA4 to undercount, since many visitors decline.
+- Visitors with **Global Privacy Control** or **Do Not Track** turned on never see the banner and are
+  not tracked by GA4.
 - **No personal or financial data** goes to analytics: no names, emails, phone numbers, form answers,
   calculator inputs or amounts. Events carry only an allow-listed set of parameters (below), enforced in
   `src/scripts/analytics.ts`.

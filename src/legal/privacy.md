@@ -30,7 +30,7 @@ If you email us, we receive whatever you include in your message.
 
 **Website analytics.** [REVIEW: Keep only the services that are enabled at launch.] We use Google Analytics 4 to understand how visitors use the site: pages viewed, how visitors arrived, approximate location derived from IP address, device type and actions such as clicking a call to action or completing the inquiry form. Google Analytics uses cookies. We configure it so that page addresses sent to Google exclude query strings other than campaign tags, Google signals and advertising features are turned off, and no names, email addresses, phone numbers, inquiry text or financial information are sent. We may also use Cloudflare Web Analytics, which counts page views without cookies.
 
-If your browser sends a Global Privacy Control or Do Not Track signal, we do not load Google Analytics.
+Google Analytics loads only after you choose "Accept" in the cookie banner. If you decline, or ignore the banner, it stays off. Your choice is saved in your browser's local storage, and you can change it at any time with the "Cookie settings" link at the bottom of every page; withdrawing consent removes the Google Analytics cookies. If your browser sends a Global Privacy Control or Do Not Track signal, we do not show the banner and do not load Google Analytics.
 
 ## How we use your information
 

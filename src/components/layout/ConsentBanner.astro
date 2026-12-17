@@ -1,0 +1,31 @@
+---
+import Button from '@/components/ui/Button.astro';
+import { corePages } from '@/config/pages';
+
+const privacy = corePages.privacy;
+---
+
+<section
+  id="consent-banner"
+  aria-label="Analytics cookies"
+  class="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl rounded-sm border border-forest/15 bg-ivory p-5 text-sm text-forest shadow-lg sm:inset-x-6 sm:bottom-6"
+  hidden
+>
+  <p class="leading-relaxed">
+    We use Google Analytics cookies to see which pages are useful. We never send it your name, email, messages
+    or any financial details. Analytics stay off unless you accept.
+    {privacy.ready && (
+      <a href={privacy.path} class="underline underline-offset-4">
+        Privacy policy
+      </a>
+    )}
+  </p>
+  <div class="mt-4 flex gap-3">
+    <Button size="sm" type="button" data-consent="granted">
+      Accept
+    </Button>
+    <Button size="sm" variant="secondary" type="button" data-consent="denied">
+      Decline
+    </Button>
+  </div>
+</section>
