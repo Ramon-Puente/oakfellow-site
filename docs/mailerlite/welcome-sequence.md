@@ -22,7 +22,7 @@ Each email is short and focused on one thing you can use. No sales sequences dis
 
 If you'd like to start somewhere, these are the questions we're asked most often:
 
-- How do I know when a spreadsheet has outgrown its job? → [ARTICLE LINK]
+- What can be done about a spreadsheet that keeps breaking? → https://oakfellowco.com/services/excel-spreadsheet-solutions/?utm_source=mailerlite&utm_medium=email&utm_campaign=welcome
 - What does a QuickBooks cleanup actually involve? → https://oakfellowco.com/services/quickbooks-cleanup/?utm_source=mailerlite&utm_medium=email&utm_campaign=welcome
 - How do fixed-fee projects work? → https://oakfellowco.com/pricing/?utm_source=mailerlite&utm_medium=email&utm_campaign=welcome
 
@@ -80,5 +80,6 @@ Oakfellow
 
 ---
 
-_Footer (all emails):_ You're receiving this because you subscribed at oakfellowco.com.
-[MAILING ADDRESS] · {$unsubscribe}
+_Footer (all emails):_ use MailerLite's default footer block. It adds the company name and mailing
+address from Account settings and the unsubscribe link. Footer line: "You're receiving this because
+you subscribed at oakfellowco.com."

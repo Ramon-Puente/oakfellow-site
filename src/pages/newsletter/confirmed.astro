@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+---
+
+<BaseLayout
+  title="Subscription confirmed"
+  description="Thank you for confirming your subscription to Oakfellow's newsletter."
+  noindex
+>
+  <PageHeader
+    eyebrow="Newsletter"
+    title="You're subscribed."
+    lead="Thanks for confirming. You'll hear from us about once a month with one short, practical guide on spreadsheets, books, reports or cash flow."
+  >
+    <p class="mt-8 max-w-2xl text-graphite">
+      Every email has an unsubscribe link, so you can stop at any time. If you have a question in the
+      meantime, reply to any of our emails. It comes to a person.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href="/services/">Explore our services</Button>
+      <Button href="/" variant="secondary">
+        Back to the homepage
+      </Button>
+    </div>
+  </PageHeader>
+</BaseLayout>

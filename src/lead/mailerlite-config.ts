@@ -21,11 +21,11 @@ export interface MailerliteConfig {
 export const mailerliteConfig: MailerliteConfig = {
   doubleOptIn: true,
   interestGroups: {
-    spreadsheets: null,
-    bookkeeping: null,
-    reporting: null,
-    cashFlow: null,
-    operations: null,
+    spreadsheets: '207069266290149064',
+    bookkeeping: '207069273287296477',
+    reporting: '207069281738819353',
+    cashFlow: '207069288392033540',
+    operations: '207069296145204771',
   },
   serviceInterests: {
     'excel-spreadsheet-solutions': ['spreadsheets'],

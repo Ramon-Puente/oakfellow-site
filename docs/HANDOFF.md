@@ -12,6 +12,21 @@ owner's review. Phases 1–4 are done and approved (the owner confirmed the lead
 finished and indexed; they are creating Resend, MailerLite, Turnstile and GA4 accounts and will paste
 keys into the blank entries already in `.env`.
 
+## Launch (16 December 2026)
+
+- Owner approved going live. All services, industries and cities are `published`. Final privacy policy
+  (owner's text, effective 2026-12-16) is live; terms stay hidden until final text exists.
+  `legalName: Oakfellow LLC`.
+- Cloudflare Pages production: `SITE_ENV=production`, `PUBLIC_GA4_MEASUREMENT_ID=G-DWPKSEDLK6`.
+  `NOTION_API_KEY` and `RATE_LIMIT_SALT` converted to encrypted secrets.
+- GA4 is opt-in via the cookie banner (`ConsentBanner.astro`); owner set up the key event, custom
+  dimensions, 14-month retention and Google signals off.
+- Custom domains `oakfellowco.com` and `www.oakfellowco.com` are added to the Pages project but pending:
+  the owner must replace the old proxied A records (placeholder redirect to `oakfellowco-com.l.ink`)
+  with CNAMEs to `oakfellow-site.pages.dev`. The wrangler OAuth token cannot edit DNS. Zoho MX stays.
+- Still to do: Search Console and Bing (submit `https://oakfellowco.com/sitemap.xml`), Turnstile and
+  Resend keys, MailerLite, terms of use, then Phase 6.
+
 ## Phase 5 summary
 
 - Templates: `/industries/`, `/industries/[slug]/`, `/locations/`, `/locations/[city]/`,
