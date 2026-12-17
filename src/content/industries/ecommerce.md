@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 title: Reconciliation and Reporting for Ecommerce Businesses
 navLabel: Ecommerce
 summary: For online sellers whose marketplace payouts, payment processors, inventory and QuickBooks tell different stories about how much was actually earned.
 order: 40
 seo:
-  title: Payout Reconciliation & Reporting for Ecommerce Sellers
-  description: Help for online stores and marketplace sellers with payouts, fees, refunds and inventory that will not reconcile. Clean books and clear product profitability reporting.
+  title: Ecommerce Payout Reconciliation & Reporting
+  description: For online stores and marketplace sellers whose payouts, fees, refunds and inventory will not reconcile. Clean books and clear product profitability reports.
   primaryKeyword: ecommerce payout reconciliation
   secondaryKeywords:
     - shopify quickbooks reconciliation

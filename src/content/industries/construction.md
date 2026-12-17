@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 title: Job Costing, Reporting and Cash Flow for Contractors
 navLabel: Construction and contractors
 summary: Job costs that tie to the books, work-in-progress reports you can trust and a cash forecast that accounts for progress billing and retainage.
 order: 10
 seo:
-  title: Bookkeeping, Job Costing & Reporting for Contractors
-  description: Help for contractors whose job costs, WIP reports and cash flow do not add up. QuickBooks cleanup, job costing spreadsheets and cash forecasts, at a fixed price.
+  title: Job Costing & Reporting for Contractors
+  description: Help for contractors whose job costs, WIP reports and cash flow do not add up. QuickBooks cleanup, job costing spreadsheets and cash forecasts at a fixed price.
   primaryKeyword: job costing and reporting for contractors
   secondaryKeywords:
     - contractor bookkeeping cleanup

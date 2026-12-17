@@ -1,5 +1,5 @@
 ---
-status: review
+status: published
 city: Folsom
 state: CA
 tier: primary

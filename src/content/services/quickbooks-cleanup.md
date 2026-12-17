@@ -1,5 +1,5 @@
 ---
-status: review
+status: published
 title: QuickBooks Cleanup and Catch-Up Bookkeeping
 navLabel: QuickBooks cleanup
 summary: Bring messy or months-behind QuickBooks files up to date so your books reconcile and your numbers can be trusted again.

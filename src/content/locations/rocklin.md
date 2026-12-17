@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 city: Rocklin
 state: CA
 tier: primary
 summary: Reporting, dashboards, spreadsheet repair and bookkeeping cleanup for Rocklin's growing firms, from professional and technical services to retail and the trades.
 order: 30
 seo:
-  title: Reporting, Excel & QuickBooks Help in Rocklin, CA
+  title: Reporting & Excel Help in Rocklin, CA
   description: Reporting automation, dashboards, spreadsheet repair and QuickBooks cleanup for Rocklin small businesses. Fixed-price projects, in person or remote.
   primaryKeyword: business reporting and excel help rocklin
   secondaryKeywords:

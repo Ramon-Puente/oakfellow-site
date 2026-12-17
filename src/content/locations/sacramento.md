@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 city: Sacramento
 state: CA
 tier: primary
 summary: Spreadsheet repair, QuickBooks cleanup, reporting and cash flow forecasting for Sacramento's professional firms, practices, retailers and contractors, in person or remotely.
 order: 10
 seo:
-  title: Excel, QuickBooks & Reporting Help in Sacramento, CA
+  title: Excel & QuickBooks Help in Sacramento, CA
   description: Excel spreadsheet help, QuickBooks cleanup, reporting automation and cash flow forecasting for Sacramento small businesses. Fixed-price, in person or remote.
   primaryKeyword: excel and quickbooks help sacramento
   secondaryKeywords:

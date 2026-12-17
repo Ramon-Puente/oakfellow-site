@@ -1,5 +1,5 @@
 ---
-status: review
+status: published
 title: Excel Spreadsheet Repair and Development
 navLabel: Excel spreadsheet solutions
 summary: Repair broken or slow workbooks, rebuild fragile formulas and develop reliable spreadsheets your team can maintain.

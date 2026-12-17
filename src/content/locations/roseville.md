@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 city: Roseville
 state: CA
 tier: primary
 summary: QuickBooks cleanup, reconciliation and reporting for Roseville's healthcare practices, retailers, contractors and professional firms, in person or remotely.
 order: 20
 seo:
-  title: QuickBooks, Excel & Reporting Help in Roseville, CA
+  title: QuickBooks & Excel Help in Roseville, CA
   description: QuickBooks cleanup, catch-up bookkeeping, spreadsheet repair and reporting for Roseville small businesses. Fixed-price projects, in person or remote.
   primaryKeyword: quickbooks and excel help roseville
   secondaryKeywords:

@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 title: Reporting and Forecasting for Professional Services Firms
 navLabel: Professional services
 summary: For agencies, consultancies, engineering, design and other firms that sell time and expertise, and need to see utilization, project margin and cash clearly.
 order: 30
 seo:
-  title: Reporting & Forecasting for Professional Services Firms
-  description: Utilization, project margin and cash flow reporting for agencies, consultancies and design or engineering firms, built from your time tracking and accounting data.
+  title: Reporting & Forecasting for Professional Firms
+  description: Utilization, project margin and cash flow reporting for agencies, consultancies and design or engineering firms, built from your time tracking and accounting.
   primaryKeyword: professional services firm financial reporting
   secondaryKeywords:
     - agency profitability reporting

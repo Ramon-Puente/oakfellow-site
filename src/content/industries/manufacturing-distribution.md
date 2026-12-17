@@ -1,12 +1,12 @@
 ---
-status: review
+status: published
 title: Inventory, Costing and Reporting for Manufacturers and Distributors
 navLabel: Manufacturing and distribution
 summary: For small manufacturers and distributors who need inventory, product costs and margins they can trust, and reports that do not depend on one person's spreadsheet.
 order: 50
 seo:
-  title: Inventory & Margin Reporting for Manufacturers and Distributors
-  description: Help for small manufacturers and distributors with inventory that does not reconcile, unclear product costs and slow reporting. Clean data and reliable margin reports.
+  title: Inventory & Margin Reporting for Manufacturers
+  description: For small manufacturers and distributors with inventory that does not reconcile, unclear product costs and slow reporting. Clean data, reliable margin reports.
   primaryKeyword: inventory and margin reporting for manufacturers
   secondaryKeywords:
     - distributor inventory reconciliation

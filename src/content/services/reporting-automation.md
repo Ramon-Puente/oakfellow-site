@@ -1,5 +1,5 @@
 ---
-status: review
+status: published
 title: Reporting Automation
 navLabel: Reporting automation
 summary: Replace hours of copy-and-paste with management reports that refresh themselves from your existing systems.

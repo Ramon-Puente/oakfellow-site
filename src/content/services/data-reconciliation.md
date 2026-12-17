@@ -1,5 +1,5 @@
 ---
-status: review
+status: published
 title: Data Reconciliation Services
 navLabel: Data reconciliation
 summary: Find and resolve the differences between bank records, accounting systems, spreadsheets and sales platforms.

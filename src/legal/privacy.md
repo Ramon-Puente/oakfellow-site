@@ -2,99 +2,130 @@
 title: Privacy policy
 ---
 
-This policy explains what information Oakfellow collects through this website, how we use it, who helps us process it and the choices you have. Oakfellow is operated by [LEGAL ENTITY NAME], [ENTITY TYPE AND STATE OF FORMATION]. When this policy says "Oakfellow", "we" or "us", it means that business.
+Oakfellow (“Oakfellow,” “we,” “us,” or “our”) respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, maintain, and disclose information when you visit our website, contact us, or inquire about our services.
 
-If you have a question about this policy or your information, email hello@oakfellowco.com or write to [MAILING ADDRESS].
+## 1. Information We Collect
 
-## Information you give us
+### Information You Provide
 
-When you send an inquiry through our form, we collect:
+We may collect information you voluntarily provide when submitting an inquiry, contacting us, or subscribing to our communications, including:
 
-- your name, business name and email address
-- your phone number and website, if you provide them
-- the service you are interested in, a description of the problem, your timeframe and, if you choose, a budget range
-- how you prefer to be contacted
-- whether you asked to receive our newsletter
+- Name and business name
+- Email address and telephone number
+- Business website
+- Service interests and business needs
+- Project requirements, anticipated timeframe, and budget
+- Communication preferences
+- Other information you choose to provide
 
-The form asks you not to include passwords, account numbers or financial details, and it refuses messages that appear to contain card numbers, Social Security numbers or passwords. Please do not send confidential financial files through the website or by email. If we need to review records for a project, we agree a secure way to do that first.
+Please do not submit passwords, account numbers, Social Security numbers, confidential financial records, or other sensitive information through our website's inquiry forms. Where sensitive business information is necessary for an engagement, appropriate arrangements will be established separately.
 
-If you email us, we receive whatever you include in your message.
+### Information Collected Automatically
 
-## Information collected automatically
+When you visit our website or submit an inquiry, certain technical and usage information may be collected, including:
 
-**When you send an inquiry**, we also record the date and time, the page you first arrived on during your visit, the website that referred you (its address without any search terms or query string) and any campaign tags in the link you followed, such as `utm_source`. We use this to understand which pages and campaigns lead to inquiries.
+- Browser and device information
+- Pages visited and website interactions
+- Referring websites and campaign information
+- Approximate geographic location
+- Date and time of website activity
+- Technical information used for security and abuse prevention
 
-**To prevent spam and abuse**, we keep a one-way, salted hash of your IP address so we can limit how many inquiries are sent from one connection. We do not store your IP address itself. The form also uses Cloudflare Turnstile, which examines signals from your browser and device to tell people from automated software. Cloudflare's handling of that information is described in [the Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
+We may use cookies, browser session storage, analytics tools, and security technologies to support website functionality, understand visitor activity, and protect against unauthorized or automated activity.
 
-**Your browser's session storage** holds your landing page, referrer and campaign tags while your tab is open, so they can be attached to an inquiry. This information stays on your device until you close the tab and is sent to us only if you submit the form.
+## 2. How We Use Your Information
 
-**Website analytics.** [REVIEW: Keep only the services that are enabled at launch.] We use Google Analytics 4 to understand how visitors use the site: pages viewed, how visitors arrived, approximate location derived from IP address, device type and actions such as clicking a call to action or completing the inquiry form. Google Analytics uses cookies. We configure it so that page addresses sent to Google exclude query strings other than campaign tags, Google signals and advertising features are turned off, and no names, email addresses, phone numbers, inquiry text or financial information are sent. We may also use Cloudflare Web Analytics, which counts page views without cookies.
+We may use the information we collect to:
 
-Google Analytics loads only after you choose "Accept" in the cookie banner. If you decline, or ignore the banner, it stays off. Your choice is saved in your browser's local storage, and you can change it at any time with the "Cookie settings" link at the bottom of every page; withdrawing consent removes the Google Analytics cookies. If your browser sends a Global Privacy Control or Do Not Track signal, we do not show the banner and do not load Google Analytics.
+- Respond to inquiries and service requests
+- Communicate with prospective and existing clients
+- Prepare proposals and deliver professional services
+- Maintain business and client records
+- Improve our website, services, and user experience
+- Send newsletters and resources to individuals who have opted in
+- Prevent fraud, spam, and unauthorized activity
+- Comply with applicable legal and regulatory obligations
 
-## How we use your information
+## 3. Cookies and Website Analytics
 
-We use the information described above to:
+Our website may use cookies and similar technologies to understand website usage, measure performance, and improve functionality.
 
-- reply to your inquiry, arrange a call if helpful and prepare a proposal
-- send you a short email confirming we received your inquiry
-- keep a record of inquiries and client relationships so we can follow up and provide our services
-- send you our newsletter and resources, only if you asked to receive them
-- protect the website and our systems from spam, fraud and abuse
-- understand how the website is used so we can improve it
-- meet our legal, tax and accounting obligations
+We may use services such as Google Analytics and Cloudflare Web Analytics to collect and analyze website activity.
 
-[REVIEW: If any processing relies on a specific legal basis that should be named for your audience, add it here.]
+You may manage or disable cookies through your browser settings. Certain website features may be affected if cookies or related technologies are disabled.
 
-## Our newsletter
+## 4. Information Sharing and Third-Party Services
 
-We add you to our mailing list only if you tick the newsletter box on the inquiry form or sign up for the newsletter directly. Sending an inquiry on its own never adds you to a mailing list. Our email platform, MailerLite, sends a message asking you to confirm your subscription, and you are added only after you confirm. Every newsletter includes a link to unsubscribe, and you can also ask us to remove you at any time.
+We do not sell personal information for monetary compensation.
 
-## Who helps us process your information
+We may share information with third-party service providers that support our business operations, including website hosting, data storage, communications, analytics, and security.
 
-We use the following service providers to run the website and our business. They process information on our behalf to provide their services to us.
+These providers may include:
 
-| Provider                  | What they do for us                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| Cloudflare                | Hosts the website, runs the inquiry database and spam protection, and provides analytics. |
-| Notion                    | Holds our client and inquiry records.                                                     |
-| Resend                    | Delivers inquiry notifications to us and confirmation emails to you.                      |
-| MailerLite                | Sends our newsletter to people who have subscribed.                                       |
-| Google                    | Provides website analytics, if enabled.                                                   |
-| [EMAIL AND FILE PROVIDER] | Hosts our email and business documents.                                                   |
+- **Cloudflare** — Website infrastructure, hosting, security, and analytics
+- **Notion** — Business and client relationship management
+- **Resend** — Transactional email communications
+- **MailerLite** — Newsletter and subscription management
+- **Google** — Website analytics
+- Other technology and professional service providers necessary to support our operations
 
-We may also share information with our professional advisors, such as accountants and lawyers, when needed, or when required by law, to protect our rights, or as part of a sale or reorganization of our business.
+We may also disclose information when reasonably necessary to comply with legal obligations, protect our rights, prevent fraud, or facilitate a business transfer or reorganization.
 
-We do not sell your personal information. [REVIEW: Confirm the analytics configuration before stating that information is not "shared" for cross-context behavioral advertising under California law, and adjust this paragraph accordingly.]
+## 5. Email Communications
 
-## How long we keep information
+Submitting a business inquiry does not automatically subscribe you to our newsletter or marketing communications.
 
-- **Inquiry database:** your contact details, message and hashed IP address are removed from our inquiry database [90] days after you submit the form, once they have been delivered to our records system. A minimal record without your contact details (the inquiry reference, date, service and how you found us) is kept for reporting.
-- **Client and inquiry records:** kept in our records system for as long as we have a business relationship with you and for [RETENTION PERIOD] afterwards, or longer where the law requires.
-- **Newsletter:** kept until you unsubscribe or ask us to remove you. [REVIEW: Confirm how long MailerLite retains unsubscribed and unconfirmed contacts.]
-- **Analytics:** Google Analytics event data is kept for [ANALYTICS RETENTION PERIOD].
-- **Rate-limiting counters:** hourly counts keyed by hashed IP address are deleted after 48 hours.
+If you voluntarily subscribe, we may send you business insights, company updates, resources, and information about our services.
 
-## Your choices and rights
+You may unsubscribe at any time using the unsubscribe link provided in our marketing emails or by contacting us directly.
 
-You can ask us to tell you what personal information we hold about you, to correct it or to delete it. Email hello@oakfellowco.com and we will respond within a reasonable time. We may need to confirm your identity before acting on a request, and we may keep information where the law requires it.
+## 6. Data Retention
 
-You can unsubscribe from our newsletter at any time using the link in any email. You can block or delete cookies in your browser settings, and you can turn on Global Privacy Control in browsers that support it.
+We retain personal information for as long as reasonably necessary to fulfill the purposes described in this Privacy Policy, maintain legitimate business records, resolve disputes, and comply with applicable legal obligations.
 
-[REVIEW: Determine whether the California Consumer Privacy Act (as amended by the CPRA) or any other state privacy law applies to Oakfellow. If it does, add the required disclosures: categories collected and their sources, purposes, categories of recipients, retention, and how to exercise rights to know, delete, correct and opt out, including through an authorized agent, without discrimination.]
+Retention periods may vary depending on the nature of the information and the purpose for which it was collected.
 
-## Security
+## 7. Data Security
 
-We use reasonable administrative and technical measures to protect the information we hold, including encrypted connections to this website, access controls on our systems and limiting the information we collect. No website or system is completely secure, so we cannot guarantee the security of information you send us.
+We use reasonable administrative and technical safeguards designed to protect personal information against unauthorized access, disclosure, alteration, or destruction.
 
-## Children
+However, no method of electronic transmission or storage is completely secure, and we cannot guarantee absolute security.
 
-This website is intended for businesses and is not directed to children. We do not knowingly collect personal information from anyone under [16].
+## 8. Your Privacy Rights
 
-## Changes to this policy
+Depending on your location and applicable law, you may have certain rights regarding your personal information, including the right to:
 
-We may update this policy from time to time. When we do, we will change the effective date shown on this page, and for significant changes we will take reasonable steps to let you know.
+- Request access to your personal information
+- Request correction of inaccurate information
+- Request deletion of personal information
+- Request information about how your data is collected and used
+- Opt out of marketing communications
+- Exercise other rights available under applicable privacy laws
 
-## Contact
+To submit a privacy-related request, please contact us at hello@oakfellowco.com.
 
-Questions or requests about your information: hello@oakfellowco.com, or [LEGAL ENTITY NAME], [MAILING ADDRESS].
+We may need to verify your identity before fulfilling certain requests. We will not unlawfully discriminate against individuals for exercising their applicable privacy rights.
+
+## 9. Third-Party Websites
+
+Our website may contain links to external websites or services. We are not responsible for the privacy practices, content, or security of third-party websites. We encourage you to review their respective privacy policies.
+
+## 10. Children's Privacy
+
+Our website and services are intended for business professionals and organizations. They are not directed toward children under the age of 13, and we do not knowingly collect personal information from children under 13.
+
+## 11. Changes to This Privacy Policy
+
+We may update this Privacy Policy periodically to reflect changes in our business practices, technology, or applicable legal requirements.
+
+Any updates will be published on this page with a revised effective date.
+
+## 12. Contact Us
+
+If you have questions, concerns, or requests regarding this Privacy Policy or the handling of your personal information, please contact us:
+
+**Oakfellow**
+
+Email: hello@oakfellowco.com
+
+Website: https://oakfellowco.com

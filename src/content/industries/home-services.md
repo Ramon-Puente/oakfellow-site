@@ -1,11 +1,11 @@
 ---
-status: review
+status: published
 title: Clean Books and Clear Reporting for Home Service Businesses
 navLabel: Home services
 summary: For HVAC, plumbing, electrical, landscaping and cleaning companies whose field software, payment processors and QuickBooks no longer agree.
 order: 20
 seo:
-  title: Bookkeeping & Reporting Help for Home Service Businesses
+  title: Home Service Business Bookkeeping & Reporting
   description: Help for HVAC, plumbing, electrical, landscaping and cleaning companies with deposits, merchant fees and field software that will not reconcile with QuickBooks.
   primaryKeyword: home service business bookkeeping and reporting
   secondaryKeywords:

@@ -1,5 +1,5 @@
 ---
-status: review
+status: published
 title: Cash Flow Forecasting
 navLabel: Cash flow forecasting
 summary: A practical 13-week cash flow forecast, built from your real numbers, so you can see shortfalls before they arrive.

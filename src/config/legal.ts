@@ -19,8 +19,8 @@ export const legalDocuments = {
     title: 'Privacy policy',
     description:
       'How Oakfellow collects, uses and protects the information you share through this website, including inquiries and the optional newsletter.',
-    reviewed: false,
-    effectiveDate: '',
+    reviewed: true,
+    effectiveDate: '2026-12-16',
   },
   terms: {
     title: 'Website terms of use',
