@@ -72,6 +72,9 @@ Then **Account settings → Senders** (or when creating your first email): add s
 
   For `{$name}`, set the fallback to `there`, so it reads "Hi there" when no name is known.
 
+- **Free plan:** the confirmation email and page can't be edited. Instead, set the page shown after
+  confirming to redirect to `https://oakfellowco.com/newsletter/confirmed/`, which is on the website
+  and carries the copy below. The rest of this section applies only on a paid plan.
 - Edit the **confirmation (thank-you) page**:
 
   **Heading:** You're subscribed.
